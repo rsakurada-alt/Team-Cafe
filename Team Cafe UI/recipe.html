@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Recipe Manager</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <h2>Hello, <span>User</span></h2>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+          <div class="profile-avatar">
+            <img src="https://via.placeholder.com/45" alt="Profile Picture" />
+          </div>
+        </div>
+      </header>
+
+      <!-- SEARCH BAR -->
+      <div class="search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" placeholder="Search recipes, ingredients..." />
+      </div>
+
+      <!-- FILTER OPTIONS -->
+      <div class="filter-bar">
+        <button class="filter-chip active">Vegan</button>
+        <button class="filter-chip">Protein</button>
+        <button class="filter-chip">15 mins</button>
+        <button class="filter-chip">Quick & Easy</button>
+      </div>
+
+      <!-- FEATURED SECTION (EMPTY) -->
+      <section class="featured-section">
+        <div class="featured-card">
+          <div class="featured-badge">Pick for you</div>
+          <div class="featured-image-placeholder">
+            <i class="fa-solid fa-plus"></i>
+          </div>
+          <div class="featured-details">
+            <div class="recipe-meta">
+              <span class="recipe-name">No featured recipe yet</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRENDING THIS WEEK (EMPTY GRID) -->
+      <section class="trending-section">
+        <div class="section-header">
+          <h3>Trending this week</h3>
+          <button class="btn-view-all">View all</button>
+        </div>
+
+        <div class="trending-grid" id="trending-grid">
+          <!-- Recipe cards will render here dynamically -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

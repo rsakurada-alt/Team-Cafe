@@ -62,7 +62,13 @@
           <div class="form-group-stack">
             <div class="form-field">
               <label for="title">Recipe Title</label>
-              <input type="text" id="title" placeholder="Spicy Tuna Fish" required />
+              <input
+                  type="text"
+                  id="title"
+                  name="recipeName"
+                  placeholder="Spicy Tuna Fish"
+                   required
+                  />
             </div>
 
             <div class="form-row">
@@ -97,7 +103,12 @@
           <h3>Ingredients</h3>
           <div class="dynamic-list" id="ingredients-list">
             <div class="list-row">
-              <input type="text" placeholder="e.g. 2 cloves garlic, minced" />
+              <input
+                type="text"
+                name="ingredients[]"
+                placeholder="e.g. 2 cloves garlic, minced"
+                required
+              />
               <button type="button" class="btn-icon-danger remove-row"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
@@ -110,7 +121,12 @@
           <div class="dynamic-list" id="instructions-list">
             <div class="list-row step-row">
               <span class="step-num">1</span>
-              <textarea rows="2" placeholder="Describe this step..."></textarea>
+              <textarea
+                name="instructions[]"
+                rows="2"
+                placeholder="Describe this step..."
+                required
+              ></textarea>
               <button type="button" class="btn-icon-danger remove-row"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
@@ -119,8 +135,9 @@
 
         <!-- FORM SUBMIT BUTTONS -->
         <div class="form-actions">
-          <button type="button" class="btn-draft">Save as Draft</button>
-          <button type="submit" class="btn-submit">Publish Recipe</button>
+         <button type="submit" class="btn-submit" id="publish-recipe">
+             Publish Recipe
+         </button>
         </div>
 
       </form>

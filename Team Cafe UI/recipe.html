@@ -36,61 +36,47 @@
     </aside>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="main-content">
-      
-      <!-- TOP HEADER -->
-      <header class="top-header">
-        <h2>Hello, <span>User</span></h2>
+   <main class="main-content">
+
+    <header class="top-header">
+        <h2 id="recipe-title">Recipe Details</h2>
+
         <div class="header-actions">
-          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
-          <div class="profile-avatar">
-            <img src="https://via.placeholder.com/45" alt="Profile Picture" />
-          </div>
+            <a href="index.html" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+
+            <button class="btn-action-icon" id="edit-recipe-btn"
+                    title="Edit Recipe">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+
+            <button class="btn-action-icon" id="delete-recipe-btn"
+                    title="Delete Recipe">
+                <i class="fa-solid fa-trash"></i>
+            </button>
         </div>
-      </header>
+    </header>
 
-      <!-- SEARCH BAR -->
-      <div class="search-container">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" placeholder="Search recipes, ingredients..." />
-      </div>
+    <section class="recipe-detail-container" id="recipe-detail">
 
-      <!-- FILTER OPTIONS -->
-      <div class="filter-bar">
-        <button class="filter-chip active">Vegan</button>
-        <button class="filter-chip">Protein</button>
-        <button class="filter-chip">15 mins</button>
-        <button class="filter-chip">Quick & Easy</button>
-      </div>
-
-      <!-- FEATURED SECTION (EMPTY) -->
-      <section class="featured-section">
-        <div class="featured-card">
-          <div class="featured-badge">Pick for you</div>
-          <div class="featured-image-placeholder">
-            <i class="fa-solid fa-plus"></i>
-          </div>
-          <div class="featured-details">
-            <div class="recipe-meta">
-              <span class="recipe-name">No featured recipe yet</span>
+        <div class="detail-section">
+            <h3>Ingredients</h3>
+            <div class="ingredients-list" id="recipe-ingredients">
+                <!-- Ingredients loaded from database -->
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TRENDING THIS WEEK (EMPTY GRID) -->
-      <section class="trending-section">
-        <div class="section-header">
-          <h3>Trending this week</h3>
-          <button class="btn-view-all">View all</button>
         </div>
 
-        <div class="trending-grid" id="trending-grid">
-          <!-- Recipe cards will render here dynamically -->
+        <div class="detail-section">
+            <h3>Instructions</h3>
+            <div class="steps-list" id="recipe-instructions">
+                <!-- Instructions loaded from database -->
+            </div>
         </div>
-      </section>
 
-    </main>
+    </section>
+
+</main>
   </div>
   <script src="script.js"></script>
 </body>

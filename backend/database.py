@@ -45,30 +45,44 @@ def initialize_database():
     with get_db() as db:
 
         db.executescript("""
-            CREATE TABLE IF NOT EXISTS Recipes (
-                RecipeID INTEGER PRIMARY KEY AUTOINCREMENT,
-                RecipeName TEXT NOT NULL
+            CREATE TABLE "Recipes" (
+	            "RecipeID"	INTEGER,
+	            "RecipeName"	TEXT,
+	            "RecipeDescription"	TEXT,
+	            PRIMARY KEY("RecipeID")
             );
 
-            CREATE TABLE IF NOT EXISTS Ingredients (
-                IngredientID INTEGER PRIMARY KEY AUTOINCREMENT,
-                RecipeID INTEGER NOT NULL,
-                IngredientName TEXT NOT NULL,
-
-                FOREIGN KEY (RecipeID)
-                    REFERENCES Recipes(RecipeID)
-                    ON DELETE CASCADE
+            CREATE TABLE "Ingredients" (
+	            "IngredientID"	INTEGER,
+	            "IngredientName"	TEXT,
+	            "IngredientDescription"	TEXT,
+	            PRIMARY KEY("IngredientID")
             );
 
-            CREATE TABLE IF NOT EXISTS Instructions (
-                InstructionID INTEGER PRIMARY KEY AUTOINCREMENT,
-                RecipeID INTEGER NOT NULL,
-                StepNumber INTEGER NOT NULL,
-                InstructionText TEXT NOT NULL,
+            CREATE TABLE "Measurement" (
+	            "MeasurementID"	INTEGER,
+                "MeasurementDesc"	TEXT,
+                PRIMARY KEY("MeasurementID")
+            );
 
-                FOREIGN KEY (RecipeID)
-                    REFERENCES Recipes(RecipeID)
-                    ON DELETE CASCADE
+            CREATE TABLE "MeasurementQty" (
+                "MeasurementQtyID"	TEXT,
+                "QtyAmount"	NUMERIC,
+                PRIMARY KEY("MeasurementQtyID")
+            );
+
+            CREATE TABLE "Recipe_Ingredients" (
+                "RecipeID"	INTEGER,
+                "IngredientID"	INTEGER,
+                "MeasurementID"	INTEGER,
+                "MeasurementQtyID"	INTEGER, 
+                "TagID"	INTEGER
+            );
+
+            CREATE TABLE "Tags" (
+                "TagID"	INTEGER,
+                "TagName"	TEXT,
+                PRIMARY KEY("TagID")
             );
         """)
 

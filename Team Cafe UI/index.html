@@ -19,9 +19,9 @@
 
       <nav class="nav-menu">
         <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="#" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="explore.html" class="nav-item active"><i class="fa-solid fa-compass"></i><span>Explore</span></a>
         <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
-        <a href="#" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
         <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
         <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
       </nav>
@@ -46,50 +46,38 @@
         </div>
       </header>
 
-      <!-- SEARCH BAR -->
-      <div class="search-container">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input
-            type="text"
-            id="recipe-search"
-           placeholder="Search recipes, ingredients..."
-          />
-      </div>
-
-      <!-- FILTER OPTIONS -->
-      <div class="filter-bar">
-        <button class="filter-chip active">Vegan</button>
-        <button class="filter-chip">Protein</button>
-        <button class="filter-chip">15 mins</button>
-        <button class="filter-chip">Quick & Easy</button>
-      </div>
-
-      <!-- FEATURED SECTION (EMPTY) -->
-      <section class="featured-section">
-        <div class="featured-card">
-          <div class="featured-badge">Pick for you</div>
-          <div class="featured-image-placeholder">
-            <i class="fa-solid fa-plus"></i>
-          </div>
-          <div class="featured-details">
-            <div class="recipe-meta">
-              <span class="recipe-name">No featured recipe yet</span>
-            </div>
-          </div>
+      
+<!-- RECOMMENDED RECIPES -->
+<section class="recommended-section">
+    <div class="section-header">
+        <div>
+            <h3>Recommended for You</h3>
+            <p>Recipes you can make with what's in your pantry.</p>
         </div>
-      </section>
+    </div>
 
-      <!-- TRENDING THIS WEEK (EMPTY GRID) -->
-      <section class="trending-section">
-        <div class="section-header">
-          <h3>Trending this week</h3>
-          <button class="btn-view-all">View all</button>
-        </div>
+    <div class="trending-grid" id="recommended-grid">
+        <!-- Three available recipes will load here -->
+    </div>
 
-        <div class="trending-grid" id="trending-grid">
-          <!-- Recipe cards will render here dynamically -->
-        </div>
-      </section>
+    <p id="recommended-empty" style="display: none;">
+        No recipes are currently available to make.
+        Try adding more ingredients to your pantry!
+    </p>
+</section>
+
+<!-- NEW AND RECENTLY UPDATED -->
+<section class="trending-section">
+    <div class="section-header">
+        <h3>New & Recently Updated</h3>
+        <a href="explore.html" class="btn-view-all">View all</a>
+    </div>
+
+    <div class="trending-grid" id="recently-updated-grid">
+        <!-- Recently created and updated recipes will load here -->
+    </div>
+</section>
+
 
     </main>
   </div>

@@ -70,15 +70,24 @@
                    required
                   />
             </div>
+            <div class="form-field">
+                <label for="recipe-description">Description (optional)</label>
+                  <textarea
+                    id="recipe-description"
+                    name="recipeDescription"
+                    rows="2"
+                    placeholder="A short description of your recipe..."
+                 ></textarea>
+              </div>
 
             <div class="form-row">
               <div class="form-field">
                 <label for="prep-time">Prep Time (mins)</label>
-                <input type="number" id="prep-time" placeholder="type" min="1" />
+                <input type="number" id="prep-time" placeholder="type" min="0" />
               </div>
               <div class="form-field">
                 <label for="cook-time">Cook Time (mins)</label>
-                <input type="number" id="cook-time" placeholder="type" min="1" />
+                <input type="number" id="cook-time" placeholder="type" min="0" />
               </div>
               <div class="form-field">
                 <label for="servings">Servings</label>
@@ -101,15 +110,16 @@
         <!-- INGREDIENTS SECTION -->
         <div class="form-section">
           <h3>Ingredients</h3>
+          <p class="form-help">Enter each ingredient separately, including its amount and measurement.</p>
           <div class="dynamic-list" id="ingredients-list">
-            <div class="list-row">
-              <input
-                type="text"
-                name="ingredients[]"
-                placeholder="e.g. 2 cloves garlic, minced"
-                required
-              />
-              <button type="button" class="btn-icon-danger remove-row"><i class="fa-solid fa-trash"></i></button>
+            <div class="list-row ingredient-row">
+              <input type="number" name="ingredient-quantity[]" class="ingredient-quantity" min="0.01" step="any" placeholder="Qty" required />
+              <select name="ingredient-unit[]" class="ingredient-unit" required>
+                <option value="">Loading units...</option>
+              </select>
+              <input type="text" name="ingredient-name[]" class="ingredient-name" placeholder="Ingredient (e.g. garlic)" required />
+              <input type="text" name="ingredient-notes[]" class="ingredient-notes" placeholder="Preparation (optional)" />
+              <button type="button" class="btn-icon-danger remove-row" aria-label="Remove ingredient"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
           <button type="button" class="btn-secondary-add" id="add-ingredient-btn"><i class="fa-solid fa-plus"></i> Add Ingredient</button>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Recipe Manager</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+   <main class="main-content">
+
+    <header class="top-header">
+        <h2 id="recipe-title">Recipe Details</h2>
+
+        <div class="header-actions">
+    <a href="index.html" class="btn-back">
+        <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+
+    <button class="btn-export" id="export-recipe-btn"
+            title="Download Recipe as file">
+        <i class="fa-solid fa-file-export"></i>
+        Export file
+    </button>
+    <button class="btn-import" id="share-recipe-btn"
+            title="Share this recipe directly with another Nibble device">
+        <i class="fa-solid fa-share-nodes"></i>
+        Share Recipe
+    </button>
+
+    <button class="btn-action-icon" id="edit-recipe-btn"
+            title="Edit Recipe">
+        <i class="fa-solid fa-pen"></i>
+    </button>
+
+    <button class="btn-action-icon" id="delete-recipe-btn"
+            title="Delete Recipe">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</div>
+    </header>
+
+    <section class="recipe-detail-container" id="recipe-detail">
+
+        <div class="detail-section">
+            <h3>Ingredients</h3>
+            <div class="ingredients-list" id="recipe-ingredients">
+                <!-- Ingredients loaded from database -->
+            </div>
+        </div>
+        <div class="detail-section" id="recipe-availability-section">
+    <h3>Pantry Check</h3>
+
+    <p id="recipe-availability-summary">
+        Checking your pantry...
+    </p>
+
+    <div id="recipe-availability-list">
+        <!-- Ingredient availability loaded from database -->
+    </div>
+</div>
+        <div class="detail-section">
+            <h3>Instructions</h3>
+            <div class="steps-list" id="recipe-instructions">
+                <!-- Instructions loaded from database -->
+            </div>
+        </div>
+
+    </section>
+
+    <dialog id="share-recipe-dialog" class="import-dialog">
+        <div class="import-dialog-content">
+            <div class="import-dialog-icon">
+                <i class="fa-solid fa-share-nodes"></i>
+            </div>
+            <h3>Share Recipe</h3>
+            <p id="share-recipe-status">Preparing a secure direct connection...</p>
+            <label for="share-recipe-code">Share code</label>
+            <textarea id="share-recipe-code" rows="3" readonly
+                placeholder="Your share code will appear here"></textarea>
+            <div class="import-dialog-actions">
+                <button type="button" class="btn-cancel" id="copy-share-code-btn" disabled>
+                    Copy Code
+                </button>
+                <button type="button" class="btn-submit" id="close-share-dialog-btn">
+                    Close Share
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+</main>
+  </div>
+  <script src="script.js"></script>
+  <script src="sharing.js"></script>
+</body>
+</html>

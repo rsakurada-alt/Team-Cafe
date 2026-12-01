@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Youre AlO Cooker Book</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="explore.html" class="nav-item active"><i class="fa-solid fa-compass"></i><span>Explore</span></a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <h2>Hello, <span>Coffee</span></h2>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+        </div>
+      </header>
+
+      
+<!-- EXPLORE PAGE -->
+<section class="explore-section">
+    <div class="section-header">
+        <div>
+            <h2>Explore Recipes</h2>
+            <p>Find something delicious to make.</p>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="explore-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+            type="search"
+            id="explore-search"
+            placeholder="Search recipes or ingredients..."
+        >
+    </div>
+
+    <!-- Filters -->
+    <div class="explore-filters">
+        <div class="filter-group">
+            <label for="explore-tag-filter">Category</label>
+            <select id="explore-tag-filter">
+                <option value="">All Categories</option>
+                <option value="vegan">Vegan</option>
+                <option value="protein">Protein</option>
+                <option value="quick">Quick & Easy</option>
+                <option value="gluten-free">Gluten-Free</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="explore-availability-filter">Pantry</label>
+            <select id="explore-availability-filter">
+                <option value="">Any Availability</option>
+                <option value="available">Can Make</option>
+                <option value="missing">Missing Ingredients</option>
+                <option value="needs_review">Check Measurements</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="explore-time-filter">Cooking Time</label>
+            <select id="explore-time-filter">
+                <option value="">Any Time</option>
+                <option value="15">15 minutes or less</option>
+                <option value="30">30 minutes or less</option>
+                <option value="60">1 hour or less</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="explore-sort">Sort By</label>
+            <select id="explore-sort">
+                <option value="recent">Recently Updated</option>
+                <option value="name">Name: A to Z</option>
+                <option value="time">Shortest Cooking Time</option>
+            </select>
+        </div>
+
+        <button type="button" id="clear-explore-filters" class="btn-view-all">
+            Clear Filters
+        </button>
+    </div>
+
+    <!-- Results -->
+    <div class="explore-results-header">
+        <p id="explore-result-count">Loading recipes...</p>
+    </div>
+
+    <div class="trending-grid" id="explore-recipe-grid">
+        <!-- Recipe cards load here -->
+    </div>
+
+    <p id="explore-empty-state" style="display: none;">
+        No recipes match your search or filters.
+        Try changing or clearing your filters.
+    </p>
+</section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Saved Recipes</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Recipe Manager</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item active"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <h2>Saved Recipes</h2>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+        </div>
+      </header>
+
+      <!-- SAVED RECIPES GRID -->
+      <section class="trending-section">
+        <div class="trending-grid" id="saved-grid">
+          <!-- Saved recipe cards will dynamically render here -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

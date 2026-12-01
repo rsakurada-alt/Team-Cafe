@@ -1,7 +1,13 @@
 
 from pathlib import Path
+import re
+import secrets
+import socket
+import threading
+import time
+import sys
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, Response
 
 from database import DATABASE_PATH, get_db, initialize_database
 
@@ -10,14 +16,130 @@ from database import DATABASE_PATH, get_db, initialize_database
 # Application setup
 # --------------------------------------------------
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
-UI_DIR = PROJECT_DIR / "Team Cafe UI"
+if getattr(sys, "frozen", False):
+    # Packaged application: frontend is inside PyInstaller's bundle.
+    PROJECT_DIR = Path(sys._MEIPASS)
+else:
+    # Development application: frontend is in the project folder.
+    PROJECT_DIR = Path(__file__).resolve().parent.parent
 
+UI_DIR = PROJECT_DIR / "Team Cafe UI"
 app = Flask(
     __name__,
     static_folder=str(UI_DIR),
     static_url_path=""
 )
+
+
+
+# --------------------------------------------------
+# TEMPORARY WEBRTC SHARE SESSIONS (LAN SIGNALING ONLY)
+# --------------------------------------------------
+
+SHARE_SESSIONS = {}
+SHARE_SESSION_LOCK = threading.Lock()
+SHARE_SESSION_LIFETIME = 60
+
+
+def get_lan_ip():
+    """Find the IPv4 address used for outbound LAN traffic."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("8.8.8.8", 80))
+        return sock.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        sock.close()
+
+
+def get_share_session(token):
+    with SHARE_SESSION_LOCK:
+        session = SHARE_SESSIONS.get(token)
+        if not session:
+            return None
+        if session["expires_at"] < time.time():
+            SHARE_SESSIONS.pop(token, None)
+            return None
+        return session
+
+
+@app.after_request
+def add_share_cors_headers(response):
+    # Sharing requests come from the other Nibble instance on the LAN.
+    if request.path.startswith("/api/share-sessions/"):
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        response.headers["Access-Control-Max-Age"] = "600"
+    return response
+
+
+@app.route("/api/share-sessions", methods=["POST"])
+def create_share_session():
+    token = secrets.token_urlsafe(12)
+    with SHARE_SESSION_LOCK:
+        SHARE_SESSIONS[token] = {
+            "offer": None,
+            "answer": None,
+            "expires_at": time.time() + SHARE_SESSION_LIFETIME
+        }
+
+    return jsonify({
+        "token": token,
+        "host": get_lan_ip(),
+        "port": request.environ.get("SERVER_PORT", "5000"),
+        "expiresIn": SHARE_SESSION_LIFETIME
+    }), 201
+
+
+@app.route("/api/share-sessions/<token>/offer", methods=["GET", "POST", "OPTIONS"])
+def share_session_offer(token):
+    session = get_share_session(token)
+    if not session:
+        return jsonify({"error": "This share code has expired or is invalid."}), 404
+
+    if request.method == "OPTIONS":
+        return "", 204
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data.get("sdp"), str):
+            return jsonify({"error": "Invalid WebRTC offer."}), 400
+        with SHARE_SESSION_LOCK:
+            session["offer"] = data
+        return jsonify({"message": "Offer saved."})
+    if not session["offer"]:
+        return jsonify({"error": "The sender is still preparing the share."}), 404
+    return jsonify(session["offer"])
+
+
+@app.route("/api/share-sessions/<token>/answer", methods=["GET", "POST", "OPTIONS"])
+def share_session_answer(token):
+    session = get_share_session(token)
+    if not session:
+        return jsonify({"error": "This share code has expired or is invalid."}), 404
+
+    if request.method == "OPTIONS":
+        return "", 204
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data.get("sdp"), str):
+            return jsonify({"error": "Invalid WebRTC answer."}), 400
+        with SHARE_SESSION_LOCK:
+            session["answer"] = data
+        return jsonify({"message": "Answer saved."})
+    if not session["answer"]:
+        return jsonify({"waiting": True}), 200
+    return jsonify(session["answer"])
+
+
+@app.route("/api/share-sessions/<token>", methods=["DELETE", "OPTIONS"])
+def delete_share_session(token):
+    if request.method == "OPTIONS":
+        return "", 204
+    with SHARE_SESSION_LOCK:
+        SHARE_SESSIONS.pop(token, None)
+    return jsonify({"message": "Share session closed."})
 
 
 # --------------------------------------------------
@@ -581,8 +703,140 @@ def get_recipe(recipe_id):
             return jsonify({"error": "Recipe not found."}), 404
 
         return jsonify(recipe)
+# --------------------------------------------------
+# RECIPE EXPORT
+# --------------------------------------------------
 
+@app.route("/api/recipes/<int:recipe_id>/export", methods=["GET"])
+def export_recipe(recipe_id):
+    """Export one recipe as a portable Nibble JSON file."""
 
+    with get_db() as db:
+        recipe = get_recipe_data(db, recipe_id)
+
+        if recipe is None:
+            return jsonify({"error": "Recipe not found."}), 404
+
+    # Only include portable recipe information.
+    # Database IDs and timestamps belong to the original database.
+    export_data = {
+        "format": "nibble-recipe",
+        "version": 1,
+        "recipe": {
+            "recipeName": recipe["recipeName"],
+            "recipeDescription": recipe["recipeDescription"],
+            "prepTime": recipe["prepTime"],
+            "cookTime": recipe["cookTime"],
+            "servings": recipe["servings"],
+            "ingredients": recipe["ingredients"],
+            "instructions": recipe["instructions"],
+            "tags": recipe["tags"]
+        }
+    }
+
+    # Create a safe filename from the recipe name.
+    filename = re.sub(
+        r"[^a-zA-Z0-9_-]+",
+        "_",
+        recipe["recipeName"]
+    ).strip("_")
+
+    if not filename:
+        filename = "recipe"
+
+    filename = f"{filename}.cafe"
+
+    return Response(
+        __import__("json").dumps(
+            export_data,
+            indent=4,
+            ensure_ascii=False
+        ),
+        mimetype="application/json",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="{filename}"'
+        }
+    )
+# --------------------------------------------------
+# RECIPE IMPORT
+# --------------------------------------------------
+
+@app.route("/api/recipes/import", methods=["POST"])
+def import_recipe():
+    """Import a recipe from a Nibble JSON file."""
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON file."}), 400
+
+    # Check the file format and version.
+    if data.get("format") != "nibble-recipe":
+        return jsonify({
+            "error": "This is not a valid Nibble recipe file."
+        }), 400
+
+    if data.get("version") != 1:
+        return jsonify({
+            "error": "This recipe file uses an unsupported version."
+        }), 400
+
+    recipe_data = data.get("recipe")
+
+    # Validate the actual recipe contents.
+    error = validate_recipe(recipe_data)
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    try:
+        with get_db() as db:
+
+            recipe_name = recipe_data["recipeName"].strip()
+
+            # Check for an existing recipe with the same name.
+            duplicate = db.execute("""
+                SELECT RecipeID
+                FROM Recipes
+                WHERE RecipeName = ? COLLATE NOCASE
+            """, (recipe_name,)).fetchone()
+
+            if duplicate:
+                return jsonify({
+                    "error": "A recipe with this name already exists.",
+                    "duplicateName": recipe_name
+                }), 409
+
+            # Create the imported recipe.
+            cursor = db.execute("""
+                INSERT INTO Recipes (
+                    RecipeName,
+                    RecipeDescription,
+                    PrepTime,
+                    CookTime,
+                    Servings
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                recipe_name,
+                recipe_data.get("recipeDescription", ""),
+                get_optional_integer(recipe_data, "prepTime"),
+                get_optional_integer(recipe_data, "cookTime"),
+                get_optional_integer(recipe_data, "servings")
+            ))
+
+            recipe_id = cursor.lastrowid
+
+            # Save ingredients, instructions, and tags.
+            save_recipe_details(db, recipe_id, recipe_data)
+
+            imported_recipe = get_recipe_data(db, recipe_id)
+
+        return jsonify(imported_recipe), 201
+
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
 @app.route("/api/recipes/<int:recipe_id>/availability", methods=["GET"])
 def get_recipe_availability(recipe_id):
     """Compare a recipe's ingredients with the user's pantry."""
@@ -1188,4 +1442,4 @@ if __name__ == "__main__":
     print(f"Database: {DATABASE_PATH}")
     print("Open http://127.0.0.1:5000 in your browser.")
 
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)

@@ -16,7 +16,7 @@
         <a href="explore.html" class="nav-item {% if active_page == 'explore' %}active{% endif %}"><i class="fa-solid fa-compass"></i> Explore</a>
         <a href="saved.html" class="nav-item {% if active_page == 'saved' %}active{% endif %}"><i class="fa-solid fa-bookmark"></i> Saved</a>
         <a href="pantry.html" class="nav-item {% if active_page == 'pantry' %}active{% endif %}"><i class="fa-solid fa-box-open"></i> Pantry</a>
-        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="profile.html" class="nav-item {% if active_page == 'profile' %}active{% endif %}"><i class="fa-solid fa-user"></i> Profile</a>
         <a href="add-recipe.html" class="nav-item add-recipe-nav {% if active_page == 'add' %}active{% endif %}"><i class="fa-solid fa-plus"></i> Add Recipe</a>
       </nav>
       <div class="shortcuts"><h3>Shortcuts</h3><ul><li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li><li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li></ul></div>
@@ -24,6 +24,7 @@
     {% block main %}{% endblock %}
   </div>
   <script src="common.js"></script>
+  <script src="bookmarks.js"></script>
   {% block page_script %}{% endblock %}
   {% block extra_scripts %}{% endblock %}
 </body>

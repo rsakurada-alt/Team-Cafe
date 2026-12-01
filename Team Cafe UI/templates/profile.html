@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Nibble - Profile{% endblock %}
+{% block main %}
+<main class="main-content profile-content">
+  <header class="top-header">
+    <div>
+      <h2>My Profile</h2>
+      <p class="pantry-subtitle">Manage your kitchen preferences and view your recipe activity.</p>
+    </div>
+    <div class="header-actions">
+      <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+    </div>
+  </header>
+
+  <section class="profile-card-panel">
+    <div class="profile-identity">
+      <div class="profile-monogram" id="profile-monogram" aria-hidden="true">C</div>
+      <div class="profile-info">
+        <h3 id="profile-display-name">Coffee</h3>
+        <p id="profile-bio">Home cook exploring quick, high-protein meals using pantry staples.</p>
+      </div>
+      <button type="button" class="btn-back" id="edit-profile-btn"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+    </div>
+
+
+    <form id="profile-edit-form" class="profile-edit-form" hidden>
+      <div class="form-row profile-edit-fields">
+        <div class="form-field">
+          <label for="profile-name-input">Display Name</label>
+          <input type="text" id="profile-name-input" maxlength="60" required />
+        </div>
+        <div class="form-field">
+          <label for="profile-bio-input">Bio</label>
+          <input type="text" id="profile-bio-input" maxlength="240" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-draft" id="cancel-profile-edit">Cancel</button>
+        <button type="submit" class="btn-submit">Save Profile</button>
+      </div>
+    </form>
+
+
+    <div class="profile-stats-grid" aria-label="Profile statistics">
+      <div class="pantry-summary-card"><span class="pantry-summary-label">Recipes Created</span><strong id="profile-recipe-count">—</strong></div>
+      <div class="pantry-summary-card"><span class="pantry-summary-label">Pantry Items</span><strong id="profile-pantry-count">—</strong></div>
+      <div class="pantry-summary-card"><span class="pantry-summary-label">Saved Recipes</span><strong id="profile-saved-count">—</strong></div>
+    </div>
+  </section>
+
+
+  <section class="pantry-panel profile-preferences-panel">
+    <div class="section-header"><div><h3>Dietary Preferences</h3><p class="form-help">Highlight tags you cook with most often.</p></div></div>
+    <div class="tag-selection" id="profile-preferences">
+      <label class="chip-label"><input type="checkbox" value="vegan" /> Vegan</label>
+      <label class="chip-label"><input type="checkbox" value="protein" /> High Protein</label>
+      <label class="chip-label"><input type="checkbox" value="quick" /> Quick &amp; Easy</label>
+      <label class="chip-label"><input type="checkbox" value="gluten-free" /> Gluten-Free</label>
+    </div>
+  </section>
+
+
+  <section class="trending-section profile-recipes-section">
+    <div class="section-header"><h3>My Recipes</h3><a href="add-recipe.html" class="btn-view-all">+ Add New</a></div>
+    <div class="trending-grid" id="profile-recipes-grid" aria-live="polite"></div>
+  </section>
+</main>
+{% endblock %}
+{% block page_script %}<script src="profile.js"></script>{% endblock %}

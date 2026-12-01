@@ -167,6 +167,10 @@ def saved_page():
 def pantry_page():
     return render_template("pantry.html", active_page="pantry")
 
+@app.route("/profile.html")
+def profile_page():
+    return render_template("profile.html", active_page="profile")
+
 @app.route("/recipe.html")
 def recipe_page():
     return render_template("recipe.html", active_page="")

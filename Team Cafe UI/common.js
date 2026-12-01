@@ -70,3 +70,14 @@ function shuffleRecipes(recipes) {
 
     return shuffled;
 }
+
+// Apply the locally stored profile name to greetings on pages that show one.
+(function applyStoredProfileGreeting() {
+    let stored;
+    try { stored = JSON.parse(localStorage.getItem("nibble_profile") || "null"); }
+    catch (_) { stored = null; }
+    const name = stored && typeof stored.name === "string" && stored.name.trim()
+        ? stored.name.trim() : "Coffee";
+    const greeting = document.querySelector(".top-header h2 span");
+    if (greeting) greeting.textContent = name;
+})();

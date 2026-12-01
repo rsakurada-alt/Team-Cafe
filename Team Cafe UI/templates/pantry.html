@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Nibble - Pantry{% endblock %}
+{% block main %}
+  <main class="main-content pantry-content">
+      <header class="top-header">
+        <div>
+          <h2>My Pantry</h2>
+          <p class="pantry-subtitle">Keep track of the ingredients you currently have in stock.</p>
+        </div>
+      </header>
+
+      <section class="pantry-summary" aria-label="Pantry summary">
+        <div class="pantry-summary-card">
+          <span class="pantry-summary-label">Items in pantry</span>
+          <strong id="pantry-item-count">0</strong>
+        </div>
+      </section>
+
+      <section class="pantry-panel">
+        <div class="section-header">
+          <div>
+            <h3>Current Stock</h3>
+            <p class="form-help">Ingredients you've added to your pantry will appear here.</p>
+          </div>
+          <div class="pantry-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="pantry-search" placeholder="Find an ingredient..." aria-label="Search pantry"/>
+          </div>
+        </div>
+
+<div id="pantry-list" class="pantry-list" aria-live="polite"></div>
+
+<div class="pantry-empty-state" id="pantry-empty-state">
+    <i class="fa-solid fa-basket-shopping"></i>
+    <h4>Your pantry is empty</h4>
+    <p>Add ingredients below to start tracking what you have in stock.</p>
+</div>
+      </section>
+
+      <section class="pantry-panel" id="add-pantry-item-section">
+        <div class="section-header">
+          <div>
+            <h3>Add an Ingredient</h3>
+            <p class="form-help">Record the amount you currently have. Expiration dates are optional.</p>
+          </div>
+        </div>
+
+        <form id="pantry-item-form" class="pantry-form">
+          <div class="form-field">
+            <label for="pantry-ingredient-name">Ingredient</label>
+            <input type="text" id="pantry-ingredient-name" name="ingredientName"
+                   placeholder="e.g. Garlic" autocomplete="off" required />
+          </div>
+
+          <div class="form-field">
+            <label for="pantry-quantity">Quantity</label>
+            <input type="number" id="pantry-quantity" name="quantity"
+                   min="0.01" step="any" placeholder="e.g. 3" required />
+          </div>
+
+          <div class="form-field">
+            <label for="pantry-unit">Measurement</label>
+            <select id="pantry-unit" name="measurementId" required>
+              <option value="">Units will load here</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="pantry-expiration">Expiration date (optional)</label>
+            <input type="date" id="pantry-expiration" name="expirationDate" />
+          </div>
+
+          <div class="pantry-form-actions">
+            <button type="submit" class="btn-submit" id="add-pantry-item-btn">
+              <i class="fa-solid fa-plus"></i> Add to Pantry
+            </button>
+          </div>
+        </form>
+        <p id="pantry-form-message" class="pantry-form-message" role="status"></p>
+      </section>
+    
+  </main>
+{% endblock %}
+{% block page_script %}
+<script src="pantry.js"></script>
+{% endblock %}
+{% block extra_scripts %}
+
+{% endblock %}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Nibble{% endblock %}</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><h1>Nibble</h1><span>Recipe Manager</span></div>
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item {% if active_page == 'home' %}active{% endif %}"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="explore.html" class="nav-item {% if active_page == 'explore' %}active{% endif %}"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item {% if active_page == 'saved' %}active{% endif %}"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item {% if active_page == 'pantry' %}active{% endif %}"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav {% if active_page == 'add' %}active{% endif %}"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+      <div class="shortcuts"><h3>Shortcuts</h3><ul><li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li><li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li></ul></div>
+    </aside>
+    {% block main %}{% endblock %}
+  </div>
+  <script src="common.js"></script>
+  {% block page_script %}{% endblock %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

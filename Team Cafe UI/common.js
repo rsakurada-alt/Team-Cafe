@@ -1,0 +1,72 @@
+async function fetchJSON(url, options = {}) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+        let message = `HTTP error: ${response.status}`;
+        try {
+            const details = await response.json();
+            if (details.error) message = details.error;
+        } catch (_) {}
+        throw new Error(message);
+    }
+
+    return response.json();
+}
+
+
+// Create a recipe card, including its pantry availability badge.
+function createRecipeCard(recipe, availability) {
+    const card = document.createElement("div");
+    card.className = "recipe-card";
+
+    const image = document.createElement("div");
+    image.className = "card-image";
+    image.innerHTML = '<i class="fa-solid fa-utensils"></i>';
+
+    const link = document.createElement("a");
+    link.className = "recipe-link";
+
+    const recipeID = recipe.id ?? recipe.RecipeID;
+
+    link.href = `recipe.html?id=${recipeID}`;
+    link.textContent = recipe.recipeName;
+
+    const badge = document.createElement("span");
+
+    const labels = {
+        available: "Can Make",
+        missing: "Missing Ingredients",
+        needs_review: "Check Measurements"
+    };
+
+    const status = availability?.status || "unavailable";
+
+    badge.className = `recipe-availability ${status}`;
+    badge.textContent = labels[status] || "Unavailable";
+
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
+
+    const count = document.createElement("span");
+    count.textContent =
+        `${(recipe.ingredients || []).length} ingredients`;
+
+    footer.appendChild(count);
+    card.append(image, link, badge, footer);
+
+    return card;
+}
+
+// Randomize a list of recipes.
+function shuffleRecipes(recipes) {
+    const shuffled = [...recipes];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+            [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Nibble - Home{% endblock %}
+{% block main %}
+  <main class="main-content">
+    <header class="top-header">
+        <h2 id="recipe-title">Recipe Details</h2>
+
+        <div class="header-actions">
+    <a href="index.html" class="btn-back">
+        <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+
+    <button class="btn-export" id="export-recipe-btn"
+            title="Download Recipe as file">
+        <i class="fa-solid fa-file-export"></i>
+        Export file
+    </button>
+    <button class="btn-import" id="share-recipe-btn"
+            title="Share this recipe directly with another Nibble device">
+        <i class="fa-solid fa-share-nodes"></i>
+        Share Recipe
+    </button>
+
+    <button class="btn-action-icon" id="edit-recipe-btn"
+            title="Edit Recipe">
+        <i class="fa-solid fa-pen"></i>
+    </button>
+
+    <button class="btn-action-icon" id="delete-recipe-btn"
+            title="Delete Recipe">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</div>
+    </header>
+
+    <section class="recipe-detail-container" id="recipe-detail">
+
+        <div class="detail-section">
+            <h3>Ingredients</h3>
+            <div class="ingredients-list" id="recipe-ingredients">
+                <!-- Ingredients loaded from database -->
+            </div>
+        </div>
+        <div class="detail-section" id="recipe-availability-section">
+    <h3>Pantry Check</h3>
+
+    <p id="recipe-availability-summary">
+        Checking your pantry...
+    </p>
+
+    <div id="recipe-availability-list">
+        <!-- Ingredient availability loaded from database -->
+    </div>
+</div>
+        <div class="detail-section">
+            <h3>Instructions</h3>
+            <div class="steps-list" id="recipe-instructions">
+                <!-- Instructions loaded from database -->
+            </div>
+        </div>
+
+    </section>
+
+    <dialog id="share-recipe-dialog" class="import-dialog">
+        <div class="import-dialog-content">
+            <div class="import-dialog-icon">
+                <i class="fa-solid fa-share-nodes"></i>
+            </div>
+            <h3>Share Recipe</h3>
+            <p id="share-recipe-status">Preparing a secure direct connection...</p>
+            <label for="share-recipe-code">Share code</label>
+            <textarea id="share-recipe-code" rows="3" readonly
+                placeholder="Your share code will appear here"></textarea>
+            <div class="import-dialog-actions">
+                <button type="button" class="btn-cancel" id="copy-share-code-btn" disabled>
+                    Copy Code
+                </button>
+                <button type="button" class="btn-submit" id="close-share-dialog-btn">
+                    Close Share
+                </button>
+            </div>
+        </div>
+    </dialog>
+  </main>
+{% endblock %}
+{% block page_script %}
+<script src="recipe.js"></script>
+{% endblock %}
+{% block extra_scripts %}
+<script src="sharing.js"></script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Nibble - Saved Recipes{% endblock %}
+{% block main %}
+  <main class="main-content">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <h2>Saved Recipes</h2>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+        </div>
+      </header>
+
+      <!-- SAVED RECIPES GRID -->
+      <section class="trending-section">
+        <div class="trending-grid" id="saved-grid">
+          <!-- Saved recipe cards will dynamically render here -->
+        </div>
+      </section>
+
+    
+  </main>
+{% endblock %}
+{% block page_script %}{% endblock %}
+{% block extra_scripts %}
+
+{% endblock %}

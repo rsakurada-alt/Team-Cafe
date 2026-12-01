@@ -1,0 +1,29 @@
+# Local runtime databases and backups
+/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Build and packaged application outputs
+/build/
+/dist/
+*.spec.bak
+*.pkg
+*.toc
+
+# Environment files and secrets
+.env
+.env.*
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.lnk
+.vscode/
+.idea/

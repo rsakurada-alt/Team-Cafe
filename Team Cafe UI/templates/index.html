@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Nibble - Home{% endblock %}
+{% block main %}
+  <main class="main-content">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <h2>Hello, <span>Coffee</span></h2>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+        </div>
+      </header>
+
+      
+<!-- RECOMMENDED RECIPES -->
+<section class="recommended-section">
+    <div class="section-header">
+        <div>
+            <h3>Recommended for You</h3>
+            <p>Recipes you can make with what's in your pantry.</p>
+        </div>
+    </div>
+
+    <div class="trending-grid" id="recommended-grid">
+        <!-- Three available recipes will load here -->
+    </div>
+
+    <p id="recommended-empty" style="display: none;">
+        No recipes are currently available to make.
+        Try adding more ingredients to your pantry!
+    </p>
+</section>
+
+<!-- NEW AND RECENTLY UPDATED -->
+<section class="trending-section">
+    <div class="section-header">
+        <h3>New & Recently Updated</h3>
+        <a href="explore.html" class="btn-view-all">View all</a>
+    </div>
+
+    <div class="trending-grid" id="recently-updated-grid">
+        <!-- Recently created and updated recipes will load here -->
+    </div>
+</section>
+
+
+    
+  </main>
+{% endblock %}
+{% block page_script %}
+<script src="home.js"></script>
+{% endblock %}
+{% block extra_scripts %}
+
+{% endblock %}

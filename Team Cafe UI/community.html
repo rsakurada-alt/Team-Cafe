@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Community</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Youre AlO Cooker Book</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="explore.html" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="community.html" class="nav-item active"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div>
+          <h2>Community Kitchen</h2>
+          <p class="pantry-subtitle">Share cooking notes, ingredient swaps, and recipes with fellow cooks.</p>
+        </div>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Share a Recipe</a>
+        </div>
+      </header>
+
+      <!-- SHARE A QUICK TIP / POST -->
+      <section class="pantry-panel">
+        <form id="community-post-form" class="community-composer">
+          <div class="form-field">
+            <label for="community-post-title">Post Title</label>
+            <input type="text" id="community-post-title" placeholder="e.g. Best substitute for heavy cream in pasta?" required />
+          </div>
+          <div class="form-field">
+            <label for="community-post-body">Details or Tip</label>
+            <textarea id="community-post-body" rows="2" placeholder="Share your cooking tip, question, or recipe tweak..." required></textarea>
+          </div>
+          <div class="community-composer-footer">
+            <select id="community-post-tag">
+              <option value="Cooking Tip">Cooking Tip</option>
+              <option value="Ingredient Swap">Ingredient Swap</option>
+              <option value="Recipe Showcase">Recipe Showcase</option>
+              <option value="Question">Question</option>
+            </select>
+            <button type="submit" class="btn-submit">Post to Community</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TOPIC FILTER BAR -->
+      <div class="filter-bar" id="community-filters">
+        <button type="button" class="filter-chip active" data-topic="all">All Posts</button>
+        <button type="button" class="filter-chip" data-topic="Cooking Tip">Cooking Tips</button>
+        <button type="button" class="filter-chip" data-topic="Ingredient Swap">Ingredient Swaps</button>
+        <button type="button" class="filter-chip" data-topic="Recipe Showcase">Recipe Showcases</button>
+        <button type="button" class="filter-chip" data-topic="Question">Questions</button>
+      </div>
+
+      <!-- COMMUNITY FEED -->
+      <section class="community-feed" id="community-feed">
+        <!-- Posts render here -->
+      </section>
+
+      <!-- SHARED DATABASE RECIPES -->
+      <section class="trending-section">
+        <div class="section-header">
+          <h3>Latest Recipes in Nibble</h3>
+          <a href="explore.html" class="btn-view-all">Explore all</a>
+        </div>
+        <div class="trending-grid" id="community-recipes-grid">
+          <!-- Recipes from /api/recipes load here -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

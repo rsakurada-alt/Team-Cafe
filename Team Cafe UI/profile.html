@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Profile</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Youre AlO Cooker Book</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="explore.html" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="pantry.html" class="nav-item"><i class="fa-solid fa-box-open"></i> Pantry</a>
+        <a href="community.html" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="profile.html" class="nav-item active"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div>
+          <h2>My Profile</h2>
+          <p class="pantry-subtitle">Manage your kitchen preferences and view your recipe activity.</p>
+        </div>
+        <div class="header-actions">
+          <a href="add-recipe.html" class="btn-create"><i class="fa-solid fa-plus"></i> Create recipe</a>
+        </div>
+      </header>
+
+      <!-- PROFILE OVERVIEW CARD -->
+      <section class="profile-card-panel">
+        <div class="profile-identity">
+          <div class="profile-monogram" id="profile-monogram">C</div>
+          <div class="profile-info">
+            <h3 id="profile-display-name">Coffee</h3>
+            <p id="profile-bio">Home cook exploring quick, high-protein meals using pantry staples.</p>
+          </div>
+          <button type="button" class="btn-back" id="edit-profile-btn">
+            <i class="fa-solid fa-pen"></i> Edit Profile
+          </button>
+        </div>
+
+        <!-- INLINE EDIT FORM  -->
+       <form id="profile-edit-form" class="profile-edit-form" style="display: none;">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="profile-name-input">Display Name</label>
+              <input type="text" id="profile-name-input" value="Coffee" required />
+            </div>
+            <div class="form-field" style="grid-column: span 2;">
+              <label for="profile-bio-input">Bio</label>
+              <input type="text" id="profile-bio-input" value="Home cook exploring quick, high-protein meals using pantry staples." />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-draft" id="cancel-profile-edit">Cancel</button>
+            <button type="submit" class="btn-submit">Save Profile</button>
+          </div>
+        </form>
+
+        <!-- STATS ROW -->
+        <div class="profile-stats-grid">
+          <div class="pantry-summary-card">
+            <span class="pantry-summary-label">Recipes Created</span>
+            <strong id="profile-recipe-count">0</strong>
+          </div>
+          <div class="pantry-summary-card">
+            <span class="pantry-summary-label">Pantry Items</span>
+            <strong id="profile-pantry-count">0</strong>
+          </div>
+          <div class="pantry-summary-card">
+            <span class="pantry-summary-label">Saved Recipes</span>
+            <strong id="profile-saved-count">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIETARY PREFERENCES -->
+      <section class="pantry-panel">
+        <div class="section-header">
+          <div>
+            <h3>Dietary Preferences</h3>
+            <p class="form-help">Highlight tags you cook with most often.</p>
+          </div>
+        </div>
+        <div class="tag-selection" id="profile-preferences">
+          <label class="chip-label"><input type="checkbox" value="vegan" /> Vegan</label>
+          <label class="chip-label"><input type="checkbox" value="protein" checked /> High Protein</label>
+          <label class="chip-label"><input type="checkbox" value="quick" checked /> Quick & Easy</label>
+          <label class="chip-label"><input type="checkbox" value="gluten-free" /> Gluten-Free</label>
+        </div>
+      </section>
+
+      <!-- MY RECIPES GRID -->
+      <section class="trending-section">
+        <div class="section-header">
+          <h3>My Recipes</h3>
+          <a href="add-recipe.html" class="btn-view-all">+ Add New</a>
+        </div>
+        <div class="trending-grid" id="profile-recipes-grid">
+          <!-- User's recipes load here from /api/recipes -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

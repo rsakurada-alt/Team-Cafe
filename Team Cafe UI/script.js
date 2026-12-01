@@ -900,6 +900,52 @@ if (availabilitySummary && availabilityList) {
             recipeTitle.textContent = "Recipe not found";
         }
     }
+
+    const profileRecipesGrid = document.getElementById("profile-recipes-grid");
+
+    if (profileRecipesGrid) {
+        (async () => {
+            try {
+                const [recipes, pantry] = await Promise.all([
+                    fetchJSON("/api/recipes"),
+                    fetchJSON("/api/pantry").catch(() => [])
+                ]);
+
+                const savedIds = JSON.parse(localStorage.getItem("nibble_saved_ids")) || [];
+                const recipeCountEl = document.getElementById("profile-recipe-count");
+                const pantryCountEl = document.getElementById("profile-pantry-count");
+                const savedCountEl = document.getElementById("profile-saved-count");
+
+                if (recipeCountEl) recipeCountEl.textContent = recipes.length;
+                if (pantryCountEl) pantryCountEl.textContent = pantry.length;
+                if (savedCountEl) savedCountEl.textContent = savedIds.length;
+
+                if (recipes.length === 0) {
+                    profileRecipesGrid.textContent = "You haven't created any recipes yet.";
+                    return;
+                }
+
+                const recipeIDs = recipes.map(r => r.id ?? r.RecipeID);
+                const availabilityResults = await fetchJSON("/api/recipes/availability", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeIds: recipeIDs })
+                });
+
+                profileRecipesGrid.innerHTML = "";
+                recipes.forEach(recipe => {
+                    const id = recipe.id ?? recipe.RecipeID;
+                    profileRecipesGrid.appendChild(
+                        createRecipeCard(recipe, availabilityResults[id])
+                    );
+                });
+            } catch (error) {
+                console.error("Profile load error:", error);
+                profileRecipesGrid.textContent = "Unable to load your recipes.";
+            }
+        })();
+    }
+
 });
 
 async function loadPantryMeasurementUnits() {
@@ -1272,3 +1318,536 @@ document.addEventListener("DOMContentLoaded", () => {
         searchInput.addEventListener("input", searchPantry);
     }
 });
+
+// Profile Page 
+
+const profileRecipeGrid = document.getElementById("profile-recipes-grid");
+
+if (profileRecipeGrid) {
+        const displayNameEl = document.getElementById("profile-display-name");
+        const bioEl = document.getElementById("profile-bio");
+        const monogramEl = document.getElementById("profile-monogram");
+        const editBtn = document.getElementById("edit-profile-btn");
+        const cancelBtn = document.getElementById("get-profile-edit");
+        const editForm = document.getElementById("get-edit-form");
+        const nameInput = document.getElementById("profile-name-input");
+        const bioInput = document.getElementById("profile-bio-input");
+
+    // load saved profile
+        const savedProfile = JSON.parse(localStorage.getItem("nibble_profile")) || {
+            name: "Coffee",
+            bio: "Home cook exploring quick, high-protein meals using pantry staples."
+        };
+
+function renderProfileHeader(profile) {
+            displayNameEl.textContent = profile.name;
+            bioEl.textContent = profile.bio;
+            monogramEl.textContent = (profile.name.charAt(0) || "C").toUpperCase();
+            nameInput.value = profile.name;
+            bioInput.value = profile.bio;
+        }
+
+        renderProfileHeader(savedProfile);
+
+        if (editBtn && editForm) {
+            editBtn.addEventListener("click", () => {
+                const isHidden = getComputedStyle(editForm).display === "none";
+                editForm.style.display = isHidden ? "flex" : "none";
+            });
+        }
+
+        if (cancelBtn && editForm) {
+            cancelBtn.addEventListener("click", () => {
+                editForm.style.display = "none";
+            });
+        }
+
+        if (editForm) {
+            editForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const updated = {
+                    name: nameInput?.value.trim() || "Coffee",
+                    bio: bioInput?.value.trim() || ""
+                };
+                localStorage.setItem("nibble_profile", JSON.stringify(updated));
+                renderProfileHeader(updated);
+                editForm.style.display = "none";
+            });
+        }
+
+        // Load stats & user recipes from Flask API
+        (async () => {
+            try {
+                const [recipes, pantry] = await Promise.all([
+                    fetchJSON("/api/recipes"),
+                    fetchJSON("/api/pantry").catch(() => [])
+                ]);
+
+                const savedIds = JSON.parse(localStorage.getItem("nibble_saved_ids")) || [];
+                document.getElementById("profile-recipe-count").textContent = recipes.length;
+                document.getElementById("profile-pantry-count").textContent = pantry.length;
+                document.getElementById("profile-saved-count").textContent = savedIds.length;
+
+                if (recipes.length === 0) {
+                    profileRecipesGrid.textContent = "You haven't created any recipes yet.";
+                    return;
+                }
+
+                const recipeIDs = recipes.map(r => r.id ?? r.RecipeID);
+                const availabilityResults = await fetchJSON("/api/recipes/availability", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeIds: recipeIDs })
+                });
+
+                profileRecipesGrid.innerHTML = "";
+                recipes.forEach(recipe => {
+                    const id = recipe.id ?? recipe.RecipeID;
+                    profileRecipesGrid.appendChild(
+                        createRecipeCard(recipe, availabilityResults[id])
+                    );
+                });
+            } catch (error) {
+                console.error("Profile load error:", error);
+                profileRecipesGrid.textContent = "Unable to load your recipes.";
+            }
+        })();
+    }
+
+  
+    // COMMUNITY PAGE (community.html)
+
+    const communityFeed = document.getElementById("community-feed");
+
+    if (communityFeed) {
+        const defaultPosts = [];
+
+        let posts = JSON.parse(localStorage.getItem("nibble_community_posts")) || defaultPosts;
+        let activeTopic = "all";
+
+        function savePosts() {
+            localStorage.setItem("nibble_community_posts", JSON.stringify(posts));
+        }
+
+        function renderPosts() {
+            const visible = activeTopic === "all"
+                ? posts
+                : posts.filter(p => p.tag === activeTopic);
+
+            communityFeed.innerHTML = "";
+
+            if (visible.length === 0) {
+                communityFeed.innerHTML = "<p>No posts in this category yet. Be the first to share!</p>";
+                return;
+            }
+
+            visible.forEach(post => {
+                const card = document.createElement("article");
+                card.className = "community-post-card";
+                card.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author">${post.author} <span>• ${post.time}</span></div>
+                        <span class="detail-chip">${post.tag}</span>
+                    </div>
+                    <h3 class="post-card-title">${post.title}</h3>
+                    <p class="post-card-body">${post.body}</p>
+                    <div class="post-actions">
+                        <button type="button" class="btn-like ${post.liked ? "liked" : ""}">
+                            <i class="${post.liked ? "fa-solid" : "fa-regular"} fa-heart"></i>
+                            <span>${post.likes}</span>
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector(".btn-like").addEventListener("click", () => {
+                    post.liked = !post.liked;
+                    post.likes += post.liked ? 1 : -1;
+                    savePosts();
+                    renderPosts();
+                });
+
+                communityFeed.appendChild(card);
+            });
+        }
+
+        renderPosts();
+
+        // New post submission
+        const postForm = document.getElementById("community-post-form");
+        postForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const profile = JSON.parse(localStorage.getItem("nibble_profile")) || { name: "Coffee" };
+            posts.unshift({
+                id: Date.now().toString(),
+                author: profile.name,
+                time: "Just now",
+                tag: document.getElementById("community-post-tag").value,
+                title: document.getElementById("community-post-title").value.trim(),
+                body: document.getElementById("community-post-body").value.trim(),
+                likes: 1,
+                liked: true
+            });
+            savePosts();
+            postForm.reset();
+            renderPosts();
+        });
+
+        // Topic filter chips
+        document.querySelectorAll("#community-filters .filter-chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                document.querySelectorAll("#community-filters .filter-chip").forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+                activeTopic = chip.dataset.topic;
+                renderPosts();
+            });
+        });
+
+        // Latest recipe 
+          const communityRecipesGrid = document.getElementById("community-recipes-grid");
+if (communityRecipesGrid) {
+    (async () => {
+        try {
+            const res = await fetch("/api/recipes");
+            if (!res.ok) throw new Error(`Recipes API failed: ${res.status}`);
+            const recipes = await res.json();
+
+            if (!Array.isArray(recipes) || recipes.length === 0) {
+                communityRecipesGrid.textContent = "No recipes shared yet.";
+                return;
+            }
+
+            const sortedRecipes = [...recipes].sort((a, b) => {
+                const dateA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+                const dateB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+                return dateB - dateA;
+            });
+
+            const recentFour = sortedRecipes.slice(0, 4);
+            const recipeIDs = recentFour.map(r => r.id ?? r.RecipeID);
+
+            let availabilityResults = {};
+            try {
+                const availRes = await fetch("/api/recipes/availability", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeIds: recipeIDs })
+                });
+                if (availRes.ok) {
+                    availabilityResults = await availRes.json();
+                }
+            } catch (e) {
+                console.warn("Availability check skipped:", e);
+            }
+
+            const labels = {
+                available: "Can Make",
+                missing: "Missing Ingredients",
+                needs_review: "Check Measurements"
+            };
+
+            communityRecipesGrid.innerHTML = "";
+            recentFour.forEach(recipe => {
+                const id = recipe.id ?? recipe.RecipeID;
+                const status = availabilityResults[id]?.status || "unavailable";
+
+                const card = document.createElement("div");
+                card.className = "recipe-card";
+                card.innerHTML = `
+                    <div class="card-image"><i class="fa-solid fa-utensils"></i></div>
+                    <a class="recipe-link" href="recipe.html?id=${id}">${recipe.recipeName}</a>
+                    <span class="recipe-availability ${status}">${labels[status] || "Unavailable"}</span>
+                    <div class="card-footer">
+                        <span>${(recipe.ingredients || []).length} ingredients</span>
+                    </div>
+                `;
+                communityRecipesGrid.appendChild(card);
+            });
+        } catch (err) {
+            console.error("Community recipes error:", err);
+            communityRecipesGrid.textContent = "Unable to load recipes.";
+        }
+    })();
+}
+        
+    }
+
+    // SAVED RECIPE
+
+    (function () {
+    function getSavedIds() {
+        return JSON.parse(localStorage.getItem("nibble_saved_ids")) || [];
+    }
+
+    function toggleSavedId(id) {
+        const strId = String(id);
+        let saved = getSavedIds();
+        if (saved.includes(strId)) {
+            saved = saved.filter(item => item !== strId);
+        } else {
+            saved.push(strId);
+        }
+        localStorage.setItem("nibble_saved_ids", JSON.stringify(saved));
+        return saved.includes(strId);
+    }
+
+    function attachBookmarkToCard(card) {
+        if (card.querySelector(".save-btn")) return;
+
+        const link = card.querySelector("a.recipe-link");
+        if (!link) return;
+
+        const url = new URL(link.href, window.location.origin);
+        const recipeID = url.searchParams.get("id");
+        if (!recipeID) return;
+
+        const isSaved = getSavedIds().includes(String(recipeID));
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = `save-btn ${isSaved ? "active" : ""}`;
+        saveBtn.title = isSaved ? "Remove from Saved" : "Save Recipe";
+        saveBtn.setAttribute("aria-label", "Save Recipe");
+        saveBtn.innerHTML = `<i class="${isSaved ? "fa-solid" : "fa-regular"} fa-bookmark"></i>`;
+
+        saveBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const nowSaved = toggleSavedId(recipeID);
+            saveBtn.classList.toggle("active", nowSaved);
+            saveBtn.title = nowSaved ? "Remove from Saved" : "Save Recipe";
+            saveBtn.querySelector("i").className = nowSaved
+                ? "fa-solid fa-bookmark"
+                : "fa-regular fa-bookmark";
+
+            // If currently on saved.html and unbookmarked, remove the card immediately
+            const savedGrid = document.getElementById("saved-grid");
+            if (savedGrid && !nowSaved) {
+                card.remove();
+                if (savedGrid.children.length === 0) {
+                    renderSavedPage();
+                }
+            }
+        });
+
+        card.prepend(saveBtn);
+    }
+
+    // Automatically add bookmark buttons to any recipe cards rendered on Home, Explore, Community, or Profile
+    function scanAllCards() {
+        document.querySelectorAll(".recipe-card").forEach(attachBookmarkToCard);
+    }
+
+    const cardObserver = new MutationObserver(scanAllCards);
+    document.addEventListener("DOMContentLoaded", () => {
+        scanAllCards();
+        cardObserver.observe(document.body, { childList: true, subtree: true });
+
+        // Also add a Save button inside the Recipe Detail page header (recipe.html)
+        const detailHeaderActions = document.querySelector("#recipe-detail")
+            ? document.querySelector(".top-header .header-actions")
+            : null;
+        const detailId = new URLSearchParams(window.location.search).get("id");
+
+        if (detailHeaderActions && detailId && !document.getElementById("detail-save-btn")) {
+            const isSaved = getSavedIds().includes(String(detailId));
+            const detailSaveBtn = document.createElement("button");
+            detailSaveBtn.type = "button";
+            detailSaveBtn.id = "detail-save-btn";
+            detailSaveBtn.className = "btn-action-icon";
+            detailSaveBtn.title = isSaved ? "Saved" : "Save Recipe";
+            detailSaveBtn.innerHTML = `<i class="${isSaved ? "fa-solid" : "fa-regular"} fa-bookmark" style="${isSaved ? "color:#e03131;" : ""}"></i>`;
+
+            detailSaveBtn.addEventListener("click", () => {
+                const nowSaved = toggleSavedId(detailId);
+                const icon = detailSaveBtn.querySelector("i");
+                icon.className = nowSaved ? "fa-solid fa-bookmark" : "fa-regular fa-bookmark";
+                icon.style.color = nowSaved ? "#e03131" : "";
+                detailSaveBtn.title = nowSaved ? "Saved" : "Save Recipe";
+            });
+
+            detailHeaderActions.insertBefore(detailSaveBtn, detailHeaderActions.firstChild.nextSibling);
+        }
+
+        renderSavedPage();
+    });
+
+    // Render saved.html
+    async function renderSavedPage() {
+        const savedGrid = document.getElementById("saved-grid");
+        if (!savedGrid) return;
+
+        const savedIds = getSavedIds();
+
+        if (savedIds.length === 0) {
+            savedGrid.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #888;">
+                    <i class="fa-regular fa-bookmark" style="font-size: 2.5rem; margin-bottom: 1rem;"></i>
+                    <p style="font-weight: 500; margin-bottom: 0.5rem;">No saved recipes yet!</p>
+                    <a href="explore.html" style="color: #212529; text-decoration: underline; font-size: 0.9rem;">
+                        Browse recipes and click the bookmark icon to save them here
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        try {
+            savedGrid.textContent = "Loading saved recipes...";
+            const res = await fetch("/api/recipes");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const allRecipes = await res.json();
+
+            const savedRecipes = allRecipes.filter(r =>
+                savedIds.includes(String(r.id ?? r.RecipeID))
+            );
+
+            if (savedRecipes.length === 0) {
+                savedGrid.innerHTML = "<p>No saved recipes found.</p>";
+                return;
+            }
+
+            const recipeIDs = savedRecipes.map(r => r.id ?? r.RecipeID);
+            let availabilityResults = {};
+            try {
+                const availRes = await fetch("/api/recipes/availability", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeIds: recipeIDs })
+                });
+                if (availRes.ok) {
+                    availabilityResults = await availRes.json();
+                }
+            } catch (e) {
+                console.warn("Availability skipped:", e);
+            }
+
+            const labels = {
+                available: "Can Make",
+                missing: "Missing Ingredients",
+                needs_review: "Check Measurements"
+            };
+
+            savedGrid.innerHTML = "";
+            savedRecipes.forEach(recipe => {
+                const id = recipe.id ?? recipe.RecipeID;
+                const status = availabilityResults[id]?.status || "unavailable";
+
+                const card = document.createElement("div");
+                card.className = "recipe-card";
+                card.innerHTML = `
+                    <div class="card-image"><i class="fa-solid fa-utensils"></i></div>
+                    <a class="recipe-link" href="recipe.html?id=${id}">${recipe.recipeName}</a>
+                    <span class="recipe-availability ${status}">${labels[status] || "Unavailable"}</span>
+                    <div class="card-footer">
+                        <span>${(recipe.ingredients || []).length} ingredients</span>
+                    </div>
+                `;
+                attachBookmarkToCard(card);
+                savedGrid.appendChild(card);
+            });
+        } catch (err) {
+            console.error("Saved page error:", err);
+            savedGrid.textContent = "Unable to load saved recipes.";
+        }
+    }
+})();
+
+// EDIT PROFILE
+(function () {
+    const DEFAULT_PROFILE = {
+        name: "Coffee",
+        bio: "Home cook exploring quick, high-protein meals using pantry staples."
+    };
+
+    function getStoredProfile() {
+        try {
+            return JSON.parse(localStorage.getItem("nibble_profile")) || DEFAULT_PROFILE;
+        } catch {
+            return DEFAULT_PROFILE;
+        }
+    }
+
+    function applyProfile(profile) {
+        const displayNameEl = document.getElementById("profile-display-name");
+        const bioEl = document.getElementById("profile-bio");
+        const monogramEl = document.getElementById("profile-monogram");
+        const nameInput = document.getElementById("profile-name-input");
+        const bioInput = document.getElementById("profile-bio-input");
+        const headerGreeting = document.querySelector(".top-header h2 span");
+
+        if (headerGreeting && profile.name) headerGreeting.textContent = profile.name;
+        if (displayNameEl) displayNameEl.textContent = profile.name;
+        if (bioEl) bioEl.textContent = profile.bio;
+        if (monogramEl) monogramEl.textContent = (profile.name.charAt(0) || "C").toUpperCase();
+        if (nameInput) nameInput.value = profile.name;
+        if (bioInput) bioInput.value = profile.bio;
+    }
+
+    function initProfile() {
+        applyProfile(getStoredProfile());
+
+        const prefCheckboxes = document.querySelectorAll('#profile-preferences input[type="checkbox"]');
+        const savedPrefs = JSON.parse(localStorage.getItem("nibble_dietary_prefs") || "null");
+
+        if (savedPrefs && prefCheckboxes.length) {
+            prefCheckboxes.forEach(cb => {
+                cb.checked = savedPrefs.includes(cb.value);
+            });
+        }
+
+        prefCheckboxes.forEach(cb => {
+            cb.addEventListener("change", () => {
+                const checked = Array.from(prefCheckboxes)
+                    .filter(box => box.checked)
+                    .map(box => box.value);
+                localStorage.setItem("nibble_dietary_prefs", JSON.stringify(checked));
+            });
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initProfile);
+    } else {
+        initProfile();
+    }
+
+    // Handle Edit Profile & Cancel clicks via delegation
+    document.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("#edit-profile-btn");
+        if (editBtn) {
+            const editForm = document.getElementById("profile-edit-form");
+            if (!editForm) {
+                alert("Missing <form id='profile-edit-form'> in profile.html!");
+                return;
+            }
+            const isHidden = getComputedStyle(editForm).display === "none";
+            editForm.style.display = isHidden ? "flex" : "none";
+            if (isHidden) {
+                document.getElementById("profile-name-input")?.focus();
+            }
+            return;
+        }
+
+        const cancelBtn = e.target.closest("#cancel-profile-edit");
+        if (cancelBtn) {
+            const editForm = document.getElementById("profile-edit-form");
+            applyProfile(getStoredProfile());
+            if (editForm) editForm.style.display = "none";
+        }
+    });
+
+    // Handle Save Profile submission
+    document.addEventListener("submit", (e) => {
+        if (e.target && e.target.id === "profile-edit-form") {
+            e.preventDefault();
+            const nameVal = document.getElementById("profile-name-input")?.value.trim() || "Coffee";
+            const bioVal = document.getElementById("profile-bio-input")?.value.trim() || "";
+            const updated = { name: nameVal, bio: bioVal };
+            localStorage.setItem("nibble_profile", JSON.stringify(updated));
+            applyProfile(updated);
+            e.target.style.display = "none";
+        }
+    });
+})();
+
+

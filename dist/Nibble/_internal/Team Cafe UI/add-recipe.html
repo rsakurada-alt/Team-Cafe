@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nibble - Add Recipe</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>Nibble</h1>
+        <span>Recipe Manager</span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-compass"></i> Explore</a>
+        <a href="saved.html" class="nav-item"><i class="fa-solid fa-bookmark"></i> Saved</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Community</a>
+        <a href="add-recipe.html" class="nav-item add-recipe-nav active"><i class="fa-solid fa-plus"></i> Add Recipe</a>
+      </nav>
+
+      <div class="shortcuts">
+        <h3>Shortcuts</h3>
+        <ul>
+          <li><kbd>Cmd</kbd> + <kbd>H</kbd> = Home</li>
+          <li><kbd>Cmd</kbd> + <kbd>S</kbd> = Saved</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+     <!-- TOP HEADER -->
+      <header class="top-header">
+            <h2>Create New Recipe</h2>
+
+            <div class="header-actions">
+                <button type="button" class="btn-import" id="import-recipe-btn">
+                    <i class="fa-solid fa-file-import"></i>
+                    Import file
+                </button>
+                <button type="button" class="btn-import" id="import-with-code-btn">
+                    <i class="fa-solid fa-link"></i>
+                    Import with Code
+                </button>
+
+                <a href="index.html" class="btn-cancel">Cancel</a>
+            </div>
+        </header>
+
+        <input
+        type="file"
+        id="import-recipe-file"
+        accept=".cafe,.json,application/json"
+        hidden
+        >
+
+      <!-- ADD RECIPE FORM -->
+      <form class="recipe-form" id="create-recipe-form">
+        
+        <div class="form-grid">
+          <!-- IMAGE UPLOAD BOX -->
+          <div class="form-group image-upload-box">
+            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+            <p>Drag and drop recipe photo here</p>
+            <span>or click to browse</span>
+            <input type="file" accept="image/*" class="file-input" />
+          </div>
+
+          <!-- PRIMARY METADATA -->
+          <div class="form-group-stack">
+            <div class="form-field">
+              <label for="title">Recipe Title</label>
+              <input
+                  type="text"
+                  id="title"
+                  name="recipeName"
+                  placeholder="Spicy Tuna Fish"
+                   required
+                  />
+            </div>
+            <div class="form-field">
+                <label for="recipe-description">Description (optional)</label>
+                  <textarea
+                    id="recipe-description"
+                    name="recipeDescription"
+                    rows="2"
+                    placeholder="A short description of your recipe..."
+                 ></textarea>
+              </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="prep-time">Prep Time (mins)</label>
+                <input type="number" id="prep-time" placeholder="type" min="0" />
+              </div>
+              <div class="form-field">
+                <label for="cook-time">Cook Time (mins)</label>
+                <input type="number" id="cook-time" placeholder="type" min="0" />
+              </div>
+              <div class="form-field">
+                <label for="servings">Servings</label>
+                <input type="number" id="servings" placeholder="type" min="1" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Tags / Categories</label>
+              <div class="tag-selection">
+                <label class="chip-label"><input type="checkbox" name="tags" value="vegan" /> Vegan</label>
+                <label class="chip-label"><input type="checkbox" name="tags" value="protein" /> High Protein</label>
+                <label class="chip-label"><input type="checkbox" name="tags" value="quick" /> Quick & Easy</label>
+                <label class="chip-label"><input type="checkbox" name="tags" value="gluten-free" /> Gluten-Free</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INGREDIENTS SECTION -->
+        <div class="form-section">
+          <h3>Ingredients</h3>
+          <p class="form-help">Enter each ingredient separately, including its amount and measurement.</p>
+          <div class="dynamic-list" id="ingredients-list">
+            <div class="list-row ingredient-row">
+              <input type="number" name="ingredient-quantity[]" class="ingredient-quantity" min="0.01" step="any" placeholder="Qty" required />
+              <select name="ingredient-unit[]" class="ingredient-unit" required>
+                <option value="">Loading units...</option>
+              </select>
+              <input type="text" name="ingredient-name[]" class="ingredient-name" placeholder="Ingredient (e.g. garlic)" required />
+              <input type="text" name="ingredient-notes[]" class="ingredient-notes" placeholder="Preparation (optional)" />
+              <button type="button" class="btn-icon-danger remove-row" aria-label="Remove ingredient"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary-add" id="add-ingredient-btn"><i class="fa-solid fa-plus"></i> Add Ingredient</button>
+        </div>
+
+        <!-- INSTRUCTIONS SECTION -->
+        <div class="form-section">
+          <h3>Instructions</h3>
+          <div class="dynamic-list" id="instructions-list">
+            <div class="list-row step-row">
+              <span class="step-num">1</span>
+              <textarea
+                name="instructions[]"
+                rows="2"
+                placeholder="Describe this step..."
+                required
+              ></textarea>
+              <button type="button" class="btn-icon-danger remove-row"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary-add" id="add-step-btn"><i class="fa-solid fa-plus"></i> Add Step</button>
+        </div>
+
+        <!-- FORM SUBMIT BUTTONS -->
+        <div class="form-actions">
+         <button type="submit" class="btn-submit" id="publish-recipe">
+             Publish Recipe
+         </button>
+        </div>
+
+      </form>
+      <!-- IMPORT DUPLICATE RECIPE DIALOG -->
+<dialog id="import-duplicate-dialog" class="import-dialog">
+    <div class="import-dialog-content">
+        <div class="import-dialog-icon">
+            <i class="fa-solid fa-copy"></i>
+        </div>
+
+        <h3>Recipe Already Exists</h3>
+
+        <p id="import-duplicate-message">
+            A recipe with this name already exists.
+            Would you like to rename the incoming recipe?
+        </p>
+
+        <div class="form-field">
+            <label for="import-new-name">
+                New Recipe Name
+            </label>
+
+            <input
+                type="text"
+                id="import-new-name"
+                placeholder="Enter a different recipe name"
+            >
+        </div>
+
+        <div class="import-dialog-actions">
+            <button type="button" class="btn-cancel"
+                    id="cancel-import-btn">
+                Cancel Import
+            </button>
+
+            <button type="button" class="btn-submit"
+                    id="confirm-import-btn">
+                Rename & Import
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="import-share-dialog" class="import-dialog">
+    <div class="import-dialog-content">
+        <div class="import-dialog-icon">
+            <i class="fa-solid fa-link"></i>
+        </div>
+        <h3>Import from Another Device</h3>
+        <p>Enter the share code shown in the sender's open Share Recipe window. Both devices must be on the same local network for this first version.</p>
+        <div class="form-field">
+            <label for="import-share-code">Share code</label>
+            <textarea id="import-share-code" rows="3"
+                placeholder="NIBBLE1|http://192.168.x.x:5000|..."></textarea>
+        </div>
+        <p id="import-share-status" role="status"></p>
+        <div class="import-dialog-actions">
+            <button type="button" class="btn-cancel" id="cancel-share-import-btn">Cancel</button>
+            <button type="button" class="btn-submit" id="connect-share-import-btn">Connect & Import</button>
+        </div>
+    </div>
+</dialog>
+    </main>
+  </div>
+  <script src="script.js"></script>
+  <script src="sharing.js"></script>
+</body>
+</html>

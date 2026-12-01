@@ -40,11 +40,28 @@
       
      <!-- TOP HEADER -->
       <header class="top-header">
-        <h2>Create New Recipe</h2>
-        <div class="header-actions">
-          <a href="index.html" class="btn-cancel">Cancel</a>
-        </div>
-      </header>
+            <h2>Create New Recipe</h2>
+
+            <div class="header-actions">
+                <button type="button" class="btn-import" id="import-recipe-btn">
+                    <i class="fa-solid fa-file-import"></i>
+                    Import file
+                </button>
+                <button type="button" class="btn-import" id="import-with-code-btn">
+                    <i class="fa-solid fa-link"></i>
+                    Import with Code
+                </button>
+
+                <a href="index.html" class="btn-cancel">Cancel</a>
+            </div>
+        </header>
+
+        <input
+        type="file"
+        id="import-recipe-file"
+        accept=".cafe,.json,application/json"
+        hidden
+        >
 
       <!-- ADD RECIPE FORM -->
       <form class="recipe-form" id="create-recipe-form">
@@ -151,9 +168,68 @@
         </div>
 
       </form>
+      <!-- IMPORT DUPLICATE RECIPE DIALOG -->
+<dialog id="import-duplicate-dialog" class="import-dialog">
+    <div class="import-dialog-content">
+        <div class="import-dialog-icon">
+            <i class="fa-solid fa-copy"></i>
+        </div>
 
+        <h3>Recipe Already Exists</h3>
+
+        <p id="import-duplicate-message">
+            A recipe with this name already exists.
+            Would you like to rename the incoming recipe?
+        </p>
+
+        <div class="form-field">
+            <label for="import-new-name">
+                New Recipe Name
+            </label>
+
+            <input
+                type="text"
+                id="import-new-name"
+                placeholder="Enter a different recipe name"
+            >
+        </div>
+
+        <div class="import-dialog-actions">
+            <button type="button" class="btn-cancel"
+                    id="cancel-import-btn">
+                Cancel Import
+            </button>
+
+            <button type="button" class="btn-submit"
+                    id="confirm-import-btn">
+                Rename & Import
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="import-share-dialog" class="import-dialog">
+    <div class="import-dialog-content">
+        <div class="import-dialog-icon">
+            <i class="fa-solid fa-link"></i>
+        </div>
+        <h3>Import from Another Device</h3>
+        <p>Enter the share code shown in the sender's open Share Recipe window. Both devices must be on the same local network for this first version.</p>
+        <div class="form-field">
+            <label for="import-share-code">Share code</label>
+            <textarea id="import-share-code" rows="3"
+                placeholder="NIBBLE1|http://192.168.x.x:5000|..."></textarea>
+        </div>
+        <p id="import-share-status" role="status"></p>
+        <div class="import-dialog-actions">
+            <button type="button" class="btn-cancel" id="cancel-share-import-btn">Cancel</button>
+            <button type="button" class="btn-submit" id="connect-share-import-btn">Connect & Import</button>
+        </div>
+    </div>
+</dialog>
     </main>
   </div>
   <script src="script.js"></script>
+  <script src="sharing.js"></script>
 </body>
 </html>

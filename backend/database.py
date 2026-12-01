@@ -7,9 +7,39 @@ from contextlib import contextmanager
 # DATABASE CONFIGURATION
 # --------------------------------------------------
 
+
+import os
+import sys
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_DIR / "data"
-DATABASE_PATH = DATA_DIR / "nibble.db"
+
+if getattr(sys, "frozen", False):
+    # Packaged desktop application.
+    DATA_DIR = (
+        Path(os.environ.get("LOCALAPPDATA", Path.home()))
+        / "Nibble"
+        / "data"
+    )
+
+    # Location of the database bundled with the application.
+    BUNDLED_DATABASE = (
+        Path(sys._MEIPASS) / "data" / "nibble.db"
+    )
+
+    DATABASE_PATH = DATA_DIR / "nibble.db"
+
+    # Copy the starting database on the first launch.
+    if not DATABASE_PATH.exists() and BUNDLED_DATABASE.exists():
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+        import shutil
+        shutil.copy2(BUNDLED_DATABASE, DATABASE_PATH)
+
+else:
+    # Normal development mode.
+    DATA_DIR = PROJECT_DIR / "data"
+    DATABASE_PATH = DATA_DIR / "nibble.db"
+
 
 
 # --------------------------------------------------

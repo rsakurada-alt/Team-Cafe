@@ -343,7 +343,172 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+    // --------------------------------------------------
+// IMPORT RECIPE FROM JSON
+// --------------------------------------------------
 
+const importButton = document.getElementById("import-recipe-btn");
+const importFileInput = document.getElementById("import-recipe-file");
+
+const duplicateDialog =
+    document.getElementById("import-duplicate-dialog");
+
+const duplicateMessage =
+    document.getElementById("import-duplicate-message");
+
+const importNewName =
+    document.getElementById("import-new-name");
+
+const confirmImportButton =
+    document.getElementById("confirm-import-btn");
+
+const cancelImportButton =
+    document.getElementById("cancel-import-btn");
+
+// Open the file picker.
+if (importButton && importFileInput) {
+    importButton.addEventListener("click", () => {
+        importFileInput.click();
+    });
+}
+
+// Show the duplicate-name dialog and wait for the user's choice.
+function askForNewRecipeName(existingName) {
+    return new Promise(resolve => {
+        duplicateMessage.textContent =
+            `A recipe named "${existingName}" already exists. ` +
+            "Enter a different name for the incoming recipe, or cancel.";
+
+        importNewName.value = `${existingName} (Imported)`;
+
+        function finishImportChoice(choice) {
+            duplicateDialog.close();
+            resolve({
+                choice,
+                newName: importNewName.value.trim()
+            });
+        }
+
+        confirmImportButton.onclick = () => {
+            if (!importNewName.value.trim()) {
+                alert("Please enter a recipe name.");
+                return;
+            }
+
+            finishImportChoice("rename");
+        };
+
+        cancelImportButton.onclick = () => {
+            finishImportChoice("cancel");
+        };
+
+        duplicateDialog.showModal();
+    });
+}
+
+// Send the recipe data to the backend.
+async function sendImportedRecipe(recipeData) {
+    const response = await fetch("/api/recipes/import", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            format: "nibble-recipe",
+            version: 1,
+            recipe: recipeData
+        })
+    });
+
+    const result = await response.json();
+
+    return {
+        response,
+        result
+    };
+}
+
+// Handle the selected JSON file.
+if (importFileInput) {
+    importFileInput.addEventListener("change", async () => {
+        const file = importFileInput.files[0];
+
+        if (!file) return;
+
+        importButton.disabled = true;
+        importButton.textContent = "Importing...";
+
+        try {
+            // Read the selected file.
+            const fileText = await file.text();
+            const importedData = JSON.parse(fileText);
+
+            // Check the Nibble file format.
+            if (
+                importedData.format !== "nibble-recipe" ||
+                importedData.version !== 1 ||
+                !importedData.recipe
+            ) {
+                throw new Error(
+                    "This is not a supported Nibble recipe file."
+                );
+            }
+
+            const recipeData = importedData.recipe;
+
+            // Try importing. If a duplicate is found, ask the user
+            // to rename it and try again.
+            while (true) {
+                const { response, result } =
+                    await sendImportedRecipe(recipeData);
+
+                if (response.ok) {
+                    alert("Recipe imported successfully!");
+
+                    const newRecipeID =
+                        result.id ?? result.RecipeID;
+
+                    window.location.href =
+                        `recipe.html?id=${newRecipeID}`;
+
+                    return;
+                }
+
+                // Handle duplicate names.
+                if (response.status === 409) {
+                    const choice = await askForNewRecipeName(
+                        result.duplicateName || recipeData.recipeName
+                    );
+
+                    if (choice.choice === "cancel") {
+                        return;
+                    }
+
+                    recipeData.recipeName = choice.newName;
+
+                    // Try importing again with the new name.
+                    continue;
+                }
+
+                throw new Error(
+                    result.error || "Unable to import recipe."
+                );
+            }
+
+        } catch (error) {
+            console.error("Recipe import error:", error);
+            alert(error.message);
+
+        } finally {
+            importButton.disabled = false;
+            importButton.innerHTML =
+                '<i class="fa-solid fa-file-import"></i> Import file';
+
+            // Allow selecting the same file again.
+            importFileInput.value = "";
+        }
+    });
+}
 
     // --------------------------------------------------
     // HOME PAGE: RECOMMENDATIONS AND RECENT RECIPES
@@ -883,7 +1048,16 @@ if (availabilitySummary && availabilityList) {
                     }
                 });
             }
+            // EXPORT RECIPE
+                const exportButton =
+                 document.getElementById("export-recipe-btn");
 
+                if (exportButton) {
+                    exportButton.addEventListener("click", () => {
+                        window.location.href =
+                            `/api/recipes/${recipeID}/export`;
+                    });
+                }
             // EDIT RECIPE
             const editButton =
                 document.getElementById("edit-recipe-btn");

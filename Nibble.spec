@@ -1,11 +1,26 @@
+
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
+project_dir = SPECPATH
+
+ui_dir = os.path.join(project_dir, 'Team Cafe UI')
+data_dir = os.path.join(project_dir, 'data')
+
+datas = [
+    (ui_dir, 'Team Cafe UI'),
+]
+
+# Include data only if it exists in this checkout.
+if os.path.isdir(data_dir):
+    datas.append((data_dir, 'data'))
 
 a = Analysis(
     ['desktop.py'],
-    pathex=['backend'],
+    pathex=[os.path.join(project_dir, 'backend')],
     binaries=[],
-    datas=[('Team Cafe UI', 'Team Cafe UI'), ('data', 'data')],
+    datas=datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -14,6 +29,7 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
@@ -33,6 +49,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
 )
+
 coll = COLLECT(
     exe,
     a.binaries,

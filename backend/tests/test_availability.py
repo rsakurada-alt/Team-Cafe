@@ -1,3 +1,10 @@
+"""
+Unit tests for Nibble's recipe and pantry availability calculations.
+
+Tests measurement matching, quantity addition, unit conversion,
+special bread handling, incompatible measurements, missing quantities,
+and overall recipe availability summaries.
+"""
 import unittest
 import sys
 from pathlib import Path

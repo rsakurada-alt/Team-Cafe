@@ -1,3 +1,10 @@
+// Handles the Add Recipe page.
+// Dynamically manages ingredient and instruction fields,
+// loads measurement units, supports editing existing recipes,
+// validates form information through the backend, and imports
+// recipes from exported Nibble files.
+
+
 document.addEventListener("DOMContentLoaded", () => {
     const ingredientsList = document.getElementById("ingredients-list");
     const instructionsList = document.getElementById("instructions-list");
@@ -10,12 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let searchRequestNumber = 0;
 
     // --------------------------------------------------
-    // API HELPER
-    // --------------------------------------------------
-    // --------------------------------------------------
     // MEASUREMENT UNITS
     // --------------------------------------------------
 
+    // Fills a measurement dropdown with the available units and preserves a selected value.
     function populateUnitSelect(select, selectedValue = "") {
         select.innerHTML = "";
 
@@ -36,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
             select.appendChild(option);
         });
     }
-
+    // Retrieves measurement units from the backend and updates all ingredient dropdowns.
     async function loadMeasurementUnits() {
         measurementUnits = await fetchJSON("/api/measurements");
 
@@ -54,6 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // INGREDIENT ROWS
     // --------------------------------------------------
 
+    // Creates a new ingredient entry containing its name, quantity, unit, and preparation notes.
     function createIngredientRow(ingredient = {}) {
         const row = document.createElement("div");
         row.className = "list-row ingredient-row";
@@ -94,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         row.append(quantity, unit, name, notes, remove);
         return row;
     }
-
+    // Creates a button that removes its associated form row.
     function createRemoveButton(label) {
         const button = document.createElement("button");
         button.type = "button";
@@ -114,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // INSTRUCTION ROWS
     // --------------------------------------------------
 
+    // Creates a new instruction field for a recipe preparation step.
     function createInstructionRow(instruction = "") {
         const row = document.createElement("div");
         row.className = "list-row step-row";
@@ -133,6 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return row;
     }
 
+    // Renumbers instructions after rows are added or removed.
     function updateStepNumbers() {
         if (!instructionsList) return;
 
@@ -154,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --------------------------------------------------
     // REMOVE INGREDIENTS / INSTRUCTIONS
+    // Handles deleting ingredient and instruction rows.
     // --------------------------------------------------
 
     document.addEventListener("click", event => {
@@ -186,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // TAG HELPERS
     // --------------------------------------------------
 
+    // Maps frontend tag values to their display names or backend equivalents.
     const tagNames = {
         vegan: "Vegan",
         protein: "High Protein",
@@ -193,6 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "gluten-free": "Gluten-Free"
     };
 
+    // 	Normalizes tag names so existing tags can be selected when editing.
     function getTagValue(tagName) {
         const normalized = tagName.toLowerCase();
 
@@ -303,6 +314,8 @@ document.addEventListener("DOMContentLoaded", () => {
             submitButton.disabled = true;
 
             try {
+                // Use POST when creating a recipe and PUT when modifying
+                // an existing recipe.
                 const isEditing = Boolean(editID);
                 const url = isEditing
                     ? `/api/recipes/${editID}`
@@ -337,7 +350,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const importButton = document.getElementById("import-recipe-btn");
 const importFileInput = document.getElementById("import-recipe-file");
-
+// If the imported recipe conflicts with an existing recipe,
+// allow the user to rename it before attempting the import again.
 const duplicateDialog =
     document.getElementById("import-duplicate-dialog");
 

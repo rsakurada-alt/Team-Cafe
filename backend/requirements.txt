@@ -1,1 +1,2 @@
+# Python dependencies required by the Nibble backend.
 Flask>=3.0,<4.0

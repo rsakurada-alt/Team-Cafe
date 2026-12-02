@@ -1,4 +1,14 @@
+"""
+Handles The programs SQLite database configuration and initialization.
 
+Creates the database file and required tables when necessary,
+provides database connections, and inserts the default measurement
+units and recipe tags.
+
+The database is created as nibble.db
+
+If a database already exists and has all needed tables, a new one does not overide
+"""
 import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
@@ -70,11 +80,15 @@ def get_db():
 # --------------------------------------------------
 # DATABASE INITIALIZATION
 # --------------------------------------------------
+"""Create the Nibble database and initialize its default data.
 
+Creates all required tables if they do not already exist,
+Then inserts the standard measurement units and recipe tags.
+"""
 def initialize_database():
 
     with get_db() as db:
-
+        # Makes each tables for each needed data component as needed.
         db.executescript("""
 
             -- ======================================
@@ -225,6 +239,7 @@ def initialize_database():
 
         # ======================================
         # DEFAULT MEASUREMENT UNITS
+        # Establishes the units and conversions availible throughout the program.
         # ======================================
 
         measurements = [

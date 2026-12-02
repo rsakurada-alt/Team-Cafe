@@ -1,5 +1,9 @@
+// Handles the Explore Recipes page.
+// Loads recipes and pantry availability information, then
+// filters and sorts the results based on the user's selections.
+
 document.addEventListener("DOMContentLoaded", () => {
-    // --------------------------------------------------
+// --------------------------------------------------
 // EXPLORE PAGE: SEARCH, FILTERS, AND SORTING
 // --------------------------------------------------
 

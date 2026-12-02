@@ -1,3 +1,8 @@
+// Handles the user's profile page.
+// Stores profile information and dietary preferences in
+// localStorage and retrieves recipe and pantry statistics
+// from the backend.
+
 document.addEventListener("DOMContentLoaded", () => {
   const DEFAULT_PROFILE = {
     name: "Coffee",

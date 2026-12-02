@@ -1,5 +1,11 @@
+// Manages bookmarked recipes using browser localStorage.
+// Saved recipe IDs are shared across Nibble pages and used
+// to determine which recipe cards display a saved status.
+
 (() => {
+  // Identifies the localStorage entry used to store saved recipe IDs.
   const STORAGE_KEY = "nibble_saved_ids";
+  // Reads saved IDs and safely handles missing or invalid stored data.
   const parseSaved = () => {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -8,7 +14,7 @@
   };
   const savedIds = () => parseSaved();
   const isSaved = id => parseSaved().includes(String(id));
-
+  // Adds or removes a recipe ID from the saved list.
   function setSaved(id, save) {
     const key = String(id);
     const current = parseSaved();
@@ -17,15 +23,16 @@
     document.dispatchEvent(new CustomEvent("nibble:saved-change", { detail: { ids: next, id: key, saved: save } }));
     return save;
   }
+  // Switches a recipe between saved and unsaved states.
   function toggleSaved(id) { return setSaved(id, !isSaved(id)); }
-
+  // Retrieves the recipe ID from a recipe card's link.
   function cardRecipeId(card) {
     const link = card.querySelector("a.recipe-link");
     if (!link) return null;
     try { return new URL(link.href, window.location.href).searchParams.get("id"); }
     catch { return null; }
   }
-
+  // Updates the bookmark button's appearance based on its saved state.
   function updateCardButton(button, saved) {
     button.classList.toggle("active", saved);
     button.title = saved ? "Remove from Saved" : "Save Recipe";
@@ -33,7 +40,7 @@
     const icon = button.querySelector("i");
     if (icon) icon.className = `${saved ? "fa-solid" : "fa-regular"} fa-bookmark`;
   }
-
+  // Adds a bookmark button to a recipe card and connects its click event.
   function attachCardButton(card) {
     if (card.querySelector(".save-btn")) return;
     const id = cardRecipeId(card);
@@ -65,7 +72,7 @@
     empty.innerHTML = '<i class="fa-regular fa-bookmark" aria-hidden="true"></i><p><strong>No saved recipes yet.</strong></p><p>Browse recipes and tap the bookmark icon to save them here.</p><a href="explore.html">Explore recipes</a>';
     grid.appendChild(empty);
   }
-
+  // Loads saved recipes and rebuilds the saved recipe grid.
   async function renderSavedPage() {
     const grid = document.getElementById("saved-grid");
     if (!grid) return;
@@ -97,7 +104,7 @@
     }
   }
 
-
+  // Adds bookmark functionality to the individual recipe details page.
   function initDetailBookmark() {
     const detail = document.querySelector("#recipe-detail");
     const actions = document.querySelector(".top-header .header-actions");
@@ -121,7 +128,7 @@
     actions.insertBefore(button, editBtn || actions.lastElementChild);
   }
 
-
+  // Updates the saved recipe count displayed on the profile.
   function refreshProfileSavedCount() {
     const count = document.getElementById("profile-saved-count");
     if (count) count.textContent = savedIds().length;
@@ -140,6 +147,8 @@
 
   function init() {
     scanCards();
+    // Watch for dynamically created recipe cards so bookmark buttons
+    // are also attached to cards loaded after the initial page render.
     const observer = new MutationObserver(scanCards);
     observer.observe(document.body, { childList: true, subtree: true });
     initDetailBookmark();

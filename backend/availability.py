@@ -1,11 +1,22 @@
-"""Shared recipe/pantry availability calculations."""
+"""
+Contains the shared logic for comparing recipe ingredients
+against the user's pantry inventory.
 
+Handles exact measurement matches, compatible unit conversions,
+special bread/package assumptions, and non-standard measurements
+that require manual review for edge cases. 
+"""
 
+# Compare the required ingredient quantity against all matching
+# pantry entries and determine whether enough usable stock exists.
 def evaluate_ingredient(ingredient_name, required_quantity, required_unit,
                       required_dimension, required_base, required_factor,
                       pantry_items, match_empty_units=False):
     """Return consistent availability details for one ingredient."""
     required_unit = (required_unit or "").lower()
+    # Bread can be stored using different counting units. A loaf or
+    # package is treated as sufficient for the requested slices or pieces
+    # because the application does not track the number of slices per loaf.
     is_bread = "bread" in (ingredient_name or "").lower()
     compatible_quantity = 0.0
     broad_package_quantity = 0.0

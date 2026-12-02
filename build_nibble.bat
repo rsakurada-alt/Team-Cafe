@@ -1,3 +1,6 @@
+REM Build script for the Nibble Windows desktop application.
+REM Installs required Python packages and generates the executable
+REM using the Nibble.spec PyInstaller configuration.
 @echo off
 setlocal
 cd /d "%~dp0"
@@ -26,7 +29,7 @@ if not exist "%VENV_PY%" (
     echo [1/5] Using existing local build environment.
 )
 
-
+REM Install the dependencies required to run Nibble.
 echo [2/5] Installing/updating required packages...
 "%VENV_PY%" -m pip install --upgrade pip
 if errorlevel 1 goto :fail
@@ -38,7 +41,7 @@ echo [3/5] Removing previous build output...
 if exist "build" rmdir /s /q "build"
 if exist "dist" rmdir /s /q "dist"
 
-
+REM Build the desktop application using the PyInstaller spec file.
 echo [4/5] Building Nibble from Nibble.spec...
 "%VENV_PY%" -m PyInstaller --clean --noconfirm "Nibble.spec"
 if errorlevel 1 goto :fail
@@ -49,7 +52,7 @@ if not exist "dist\Nibble\Nibble.exe" (
     echo ERROR: Build finished but dist\Nibble\Nibble.exe was not found.
     goto :fail
 )
-
+REM Display the location of the generated executable.
 echo.
 echo ========================================
 echo BUILD SUCCESSFUL!

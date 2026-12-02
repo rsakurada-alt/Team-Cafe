@@ -1,3 +1,8 @@
+// Handles the individual recipe details page.
+// Loads recipe information, displays ingredients and instructions,
+// checks pantry availability, and provides recipe editing,
+// deletion, and export functionality.
+
 document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------------------------
     // RECIPE DETAIL PAGE

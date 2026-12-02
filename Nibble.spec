@@ -1,4 +1,4 @@
-
+#Defines how PyInstaller packages the application into a standalone executable.
 # -*- mode: python ; coding: utf-8 -*-
 
 import os

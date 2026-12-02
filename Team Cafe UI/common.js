@@ -1,3 +1,10 @@
+// Shared frontend utilities used throughout Nibble like the Sidebar
+// Handles API requests, recipe card creation, recipe shuffling,
+// and updating the user's greeting.
+
+
+// Send a request to the Flask backend and return the parsed JSON.
+// Converts unsuccessful HTTP responses into readable errors.
 async function fetchJSON(url, options = {}) {
     const response = await fetch(url, options);
 

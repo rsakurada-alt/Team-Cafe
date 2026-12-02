@@ -1,3 +1,16 @@
+/*
+ * Direct recipe sharing between Nibble devices.
+ *
+ * Uses a temporary Flask signaling session to exchange WebRTC
+ * connection information. Once connected, the recipe is sent
+ * directly between devices through a WebRTC data channel.
+ *
+ * The sender generates a share code containing the connection
+ * address and session token. The receiver enters that code to
+ * retrieve the sender's offer, generate an answer, and establish
+ * the direct connection.
+ */
+
 // --------------------------------------------------
 // NIBBLE DIRECT RECIPE SHARING (LAN / WEBRTC)
 // --------------------------------------------------
@@ -17,13 +30,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const connectImportButton = document.getElementById("connect-share-import-btn");
     const cancelImportButton = document.getElementById("cancel-share-import-btn");
 
+
+    // Sender-side connection state.
+    // Tracks the WebRTC connection, data channel, session token,
+    // polling timer, and connection expiration timer.
     let senderPeer = null;
     let senderChannel = null;
     let senderToken = null;
     let senderPollTimer = null;
     let senderTimeoutTimer = null;
     let senderSent = false;
-
+    // Receiver-side connection state.
+    // Tracks the incoming WebRTC connection and prevents multiple
+    // simultaneous connection attempts.
     let receiverPeer = null;
     let receiverChannel = null;
     let receiverBusy = false;
@@ -69,7 +88,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function setImportStatus(message) {
         if (importStatus) importStatus.textContent = message;
     }
-
+    // Begin the sharing process:
+    // 1. Export the selected recipe.
+    // 2. Request a temporary signaling session from Flask.
+    // 3. Create a WebRTC peer connection and data channel.
+    // 4. Generate and upload the connection offer.
+    // 5. Generate a share code for the receiver.
+    // 6. Wait for the receiver to submit an answer.
     async function startSharing() {
         if (!shareButton || !shareDialog) return;
 
@@ -102,7 +127,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     payload: recipePackage
                 }));
             };
-
+            // Process messages received from the other device, including
+            // confirmation that the recipe was successfully imported.
             senderChannel.onmessage = event => {
                 try {
                     const message = JSON.parse(event.data);
@@ -153,7 +179,9 @@ document.addEventListener("DOMContentLoaded", () => {
             shareButton.disabled = false;
         }
     }
-
+    // Repeatedly check the signaling server for the receiver's
+    // WebRTC answer. Once received, apply it to complete
+    // connection negotiation.
     async function pollForAnswer() {
         if (!senderToken || !senderPeer) return;
 
@@ -179,7 +207,8 @@ document.addEventListener("DOMContentLoaded", () => {
             setShareStatus(error.message);
         }
     }
-
+    // Clean up an unused sharing session when no receiver
+    // connects before the connection setup timeout expires.
     async function expireShareSession() {
         if (senderPollTimer) clearTimeout(senderPollTimer);
         senderPollTimer = null;
@@ -200,7 +229,8 @@ document.addEventListener("DOMContentLoaded", () => {
         copyShareCodeButton.disabled = true;
         setShareStatus("No one connected within 60 seconds. This code has expired. Close this window and share the recipe again to create a new code.");
     }
-
+    // End the sharing process and release connection resources,
+    // timers, and the temporary signaling session.
     async function stopSharing() {
         if (senderPollTimer) clearTimeout(senderPollTimer);
         if (senderTimeoutTimer) clearTimeout(senderTimeoutTimer);
@@ -223,7 +253,8 @@ document.addEventListener("DOMContentLoaded", () => {
         shareButton.disabled = false;
         if (shareDialog.open) shareDialog.close();
     }
-
+    // Display a dialog allowing the receiver to rename an incoming
+    // recipe when a recipe with the same name already exists.
     function askForDuplicateName(existingName) {
         const dialog = document.getElementById("import-duplicate-dialog");
         const message = document.getElementById("import-duplicate-message");
@@ -259,7 +290,9 @@ document.addEventListener("DOMContentLoaded", () => {
             dialog.showModal();
         });
     }
-
+    // Validate the received recipe package and submit it to the
+    // backend. If a duplicate is detected, request a new name
+    // and retry the import.
     async function importReceivedRecipe(recipePackage) {
         if (
             !recipePackage ||
@@ -309,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
             throw new Error(result.error || "Unable to import the received recipe.");
         }
     }
-
+    // Release the receiver's WebRTC connection and clear its timeout.
     function cleanupReceiver() {
         if (receiverTimeoutTimer) clearTimeout(receiverTimeoutTimer);
         receiverTimeoutTimer = null;
@@ -318,7 +351,8 @@ document.addEventListener("DOMContentLoaded", () => {
         receiverPeer = null;
         receiverChannel = null;
     }
-
+    // Handle failed or stalled connection attempts by cleaning up
+    // the receiver connection and displaying an error message.
     function receiverTimeout() {
         receiverTimedOut = true;
         cleanupReceiver();
@@ -333,7 +367,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (importCode) importCode.value = "";
         }, 1800);
     }
-
+    // Establish a direct connection to the sender using the
+    // supplied share code:
+    // 1. Decode the sender's address and extract the session token.
+    // 2. Retrieve the sender's WebRTC offer.
+    // 3. Create the receiver's peer connection.
+    // 4. Generate and submit the WebRTC answer.
+    // 5. Wait for the recipe through the data channel.
+    // 6. Import the received recipe.
     async function connectUsingCode() {
         if (receiverBusy) return;
 
@@ -386,6 +427,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 receiverChannel.onopen = () => {
                     setImportStatus("Connected! Waiting for the recipe...");
                 };
+                // Receive the recipe package through the WebRTC data channel,
+                // validate the incoming message, and start the import process.
                 receiverChannel.onmessage = async messageEvent => {
                     try {
                         const message = JSON.parse(messageEvent.data);

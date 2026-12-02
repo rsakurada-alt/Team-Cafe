@@ -1,4 +1,8 @@
+"""
+Main application for Nibble using Flask
 
+Serves frontend pages for viewing, provides API endpoints for recipe and ingredient management, and manages WebRTC signaling sessions for recipe sharing
+"""
 from pathlib import Path
 import re
 import secrets
@@ -39,14 +43,23 @@ app.register_blueprint(availability_bp)
 # --------------------------------------------------
 # TEMPORARY WEBRTC SHARE SESSIONS (LAN SIGNALING ONLY)
 # --------------------------------------------------
+"""
+Sender refers to the user giving away the recipe. 
+- The Sender makes a code which will be entered by the other device to create the connection
 
+Reciever is who will take the recipe and add it to their database
+- They must enter a code from the Sender first which will create a connection to send the data
+
+The code is a obscured base-64 encoded IP address with the session token. 
+It is obscured to make it not openly appear to be the IP address, though even if used by a 3rd party it is only giving access to the sharing session with the singular recipe
+"""
 SHARE_SESSIONS = {}
 SHARE_SESSION_LOCK = threading.Lock()
 SHARE_SESSION_LIFETIME = 60
 
 
-def get_lan_ip():
-    """Find the IPv4 address used for outbound LAN traffic."""
+def get_lan_ip(): 
+    #Finds LAN IP address for connection with other devices
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.connect(("8.8.8.8", 80))
@@ -58,6 +71,7 @@ def get_lan_ip():
 
 
 def get_share_session(token):
+    #Retrieves a unique share session using a unique token. Token expires after 60 seconds
     with SHARE_SESSION_LOCK:
         session = SHARE_SESSIONS.get(token)
         if not session:
@@ -80,6 +94,7 @@ def add_share_cors_headers(response):
 
 
 @app.route("/api/share-sessions", methods=["POST"])
+#Share token is created with the session
 def create_share_session():
     token = secrets.token_urlsafe(12)
     with SHARE_SESSION_LOCK:
@@ -98,6 +113,7 @@ def create_share_session():
 
 
 @app.route("/api/share-sessions/<token>/offer", methods=["GET", "POST", "OPTIONS"])
+# Senders WebRTC offer is stored so it can be made avalible to the reciever
 def share_session_offer(token):
     session = get_share_session(token)
     if not session:
@@ -118,6 +134,7 @@ def share_session_offer(token):
 
 
 @app.route("/api/share-sessions/<token>/answer", methods=["GET", "POST", "OPTIONS"])
+# The answer to the WebRTC offer retrieved by the recipe sender
 def share_session_answer(token):
     session = get_share_session(token)
     if not session:
@@ -148,6 +165,7 @@ def delete_share_session(token):
 
 # --------------------------------------------------
 # Frontend pages
+# Serve the HTML templates used by the Nibble interface.
 # --------------------------------------------------
 
 @app.route("/")
@@ -181,19 +199,9 @@ def add_recipe_page():
 
 
 # --------------------------------------------------
-# Helper functions
-# --------------------------------------------------
-
-
-
-
-
-
-
-
-
-# --------------------------------------------------
 # Measurement API
+# Returns the available measurement units for recipe
+# ingredients and pantry inventory.
 # --------------------------------------------------
 
 @app.route("/api/measurements", methods=["GET"])
@@ -219,6 +227,8 @@ def get_measurements():
 
 # --------------------------------------------------
 # Pantry / Inventory API
+# Handles retrieving, adding, updating, and deleting
+# ingredients stored in the user's pantry.
 # --------------------------------------------------
 
 @app.route("/api/pantry", methods=["GET"])
@@ -410,6 +420,8 @@ def delete_pantry_item(inventory_id):
 
 # --------------------------------------------------
 # Recipe API
+# Handles retrieving, creating, updating, and deleting
+# recipes stored in the database.
 # --------------------------------------------------
 
 @app.route("/api/recipes", methods=["GET"])
@@ -465,6 +477,12 @@ def get_recipe(recipe_id):
             return jsonify({"error": "Recipe not found."}), 404
 
         return jsonify(recipe)
+# --------------------------------------------------
+# RECIPE IMPORT AND EXPORT
+# Converts recipes into transferable files and imports
+# recipes received from another Nibble installation.
+# --------------------------------------------------
+
 # --------------------------------------------------
 # RECIPE EXPORT
 # --------------------------------------------------
@@ -600,7 +618,7 @@ def import_recipe():
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
 
-
+"""Functions that actually manipulate the data in the database """
 @app.route("/api/recipes", methods=["POST"])
 def create_recipe():
     """Create a recipe and all its related information."""

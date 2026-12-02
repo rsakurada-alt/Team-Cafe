@@ -1,4 +1,10 @@
-"""Recipe data, validation, and persistence helpers."""
+"""
+Provides reusable recipe-related database operations.
+
+Handles retrieving complete recipe information, validating
+submitted recipe data, saving ingredients and instructions,
+and converting optional numeric form values.
+"""
 
 def get_recipe_data(db, recipe_id):
     """Retrieve one complete recipe from the database."""

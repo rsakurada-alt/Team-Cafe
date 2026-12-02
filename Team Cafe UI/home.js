@@ -1,3 +1,7 @@
+// Handles the Nibble homepage.
+// Retrieves recipes and pantry availability, displays recipes
+// the user can currently make, and shows recently updated recipes.
+
 document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------------------------
     // HOME PAGE: RECOMMENDATIONS AND RECENT RECIPES

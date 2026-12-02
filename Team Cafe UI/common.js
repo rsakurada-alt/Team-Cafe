@@ -28,7 +28,27 @@ function createRecipeCard(recipe, availability) {
 
     const image = document.createElement("div");
     image.className = "card-image";
-    image.innerHTML = '<i class="fa-solid fa-utensils"></i>';
+
+    if (recipe.imageUrl) {
+
+        const img = document.createElement("img");
+
+        img.src = recipe.imageUrl;
+        img.alt = recipe.recipeName;
+        img.loading = "lazy";
+
+        // Fall back to the placeholder if the image cannot load.
+        img.onerror = () => {
+            image.innerHTML = '<i class="fa-solid fa-utensils"></i>';
+        };
+
+        image.appendChild(img);
+
+    } else {
+
+        image.innerHTML = '<i class="fa-solid fa-utensils"></i>';
+
+    }
 
     const link = document.createElement("a");
     link.className = "recipe-link";

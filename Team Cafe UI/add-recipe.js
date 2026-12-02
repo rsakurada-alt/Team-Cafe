@@ -11,7 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const addIngBtn = document.getElementById("add-ingredient-btn");
     const addStepBtn = document.getElementById("add-step-btn");
     const recipeForm = document.getElementById("create-recipe-form");
+    const imageInput = document.getElementById("recipe-image-input");
+    const imagePreview = document.getElementById("recipe-image-preview");
+    const imagePlaceholder = document.getElementById("image-upload-placeholder");
 
+    let selectedImage = null;
+    let previewImageUrl = null;
     let measurementUnits = [];
     let searchTimer = null;
     let searchRequestNumber = 0;
@@ -328,7 +333,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     },
                     body: JSON.stringify(recipeData)
                 });
+                // Upload the selected image after the recipe has been saved.
+                if (selectedImage) {
 
+                    const formData = new FormData();
+
+                    formData.append("image", selectedImage);
+
+                    await fetchJSON(
+                        `/api/recipes/${recipe.id}/image`,
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+                }
                 alert(isEditing
                     ? "Recipe updated successfully!"
                     : "Recipe created successfully!");
@@ -344,7 +363,32 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-    // --------------------------------------------------
+
+
+// Display a preview whenever the user selects an image.
+if (imageInput) {
+    imageInput.addEventListener("change", () => {
+
+        const file = imageInput.files[0];
+
+        if (!file) return;
+
+        if (previewImageUrl) {
+            URL.revokeObjectURL(previewImageUrl);
+        }
+
+        selectedImage = file;
+
+        previewImageUrl = URL.createObjectURL(file);
+
+        imagePreview.src = previewImageUrl;
+        imagePreview.hidden = false;
+
+        imagePlaceholder.hidden = true;
+    });
+}
+
+// --------------------------------------------------
 // IMPORT RECIPE FROM JSON
 // --------------------------------------------------
 

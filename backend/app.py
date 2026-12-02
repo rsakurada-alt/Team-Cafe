@@ -16,7 +16,13 @@ from flask import Flask, jsonify, request, send_from_directory, Response, render
 from database import DATABASE_PATH, get_db, initialize_database
 from recipe_service import get_recipe_data, validate_recipe, save_recipe_details, get_optional_integer
 from availability_routes import availability_bp
+from database import DATA_DIR
 
+RECIPE_IMAGE_DIR = DATA_DIR / "recipe_images"
+RECIPE_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+import uuid
+from werkzeug.utils import secure_filename
 
 # --------------------------------------------------
 # Application setup
@@ -510,7 +516,11 @@ def export_recipe(recipe_id):
             "servings": recipe["servings"],
             "ingredients": recipe["ingredients"],
             "instructions": recipe["instructions"],
-            "tags": recipe["tags"]
+            "tags": recipe["tags"],
+            "image": {
+                "filename": "example.jpg",
+                "data": "BASE64_IMAGE_DATA"
+            }
         }
     }
 
@@ -538,6 +548,70 @@ def export_recipe(recipe_id):
                 f'attachment; filename="{filename}"'
         }
     )
+
+@app.route("/api/recipes/<int:recipe_id>/image", methods=["POST"])
+def upload_recipe_image(recipe_id):
+    """Upload or replace the image associated with a recipe."""
+
+    if "image" not in request.files:
+        return jsonify({"error": "No image was provided."}), 400
+
+    image = request.files["image"]
+
+    if not image.filename:
+        return jsonify({"error": "No image selected."}), 400
+
+    # Only accept supported image formats.
+    allowed_extensions = {"png", "jpg", "jpeg", "webp"}
+
+    extension = image.filename.rsplit(".", 1)[-1].lower()
+
+    if extension not in allowed_extensions:
+        return jsonify({"error": "Unsupported image format."}), 400
+
+    with get_db() as db:
+        recipe = db.execute("""
+            SELECT ImagePath
+            FROM Recipes
+            WHERE RecipeID = ?
+        """, (recipe_id,)).fetchone()
+
+        if recipe is None:
+            return jsonify({"error": "Recipe not found."}), 404
+
+        # Generate a unique filename to prevent collisions.
+        filename = f"recipe_{recipe_id}_{uuid.uuid4().hex}.{extension}"
+
+        image.save(RECIPE_IMAGE_DIR / filename)
+
+        # Remove the previous image when replacing it.
+        old_image = recipe["ImagePath"]
+
+        db.execute("""
+            UPDATE Recipes
+            SET ImagePath = ?
+            WHERE RecipeID = ?
+        """, (filename, recipe_id))
+
+        if old_image:
+            old_path = RECIPE_IMAGE_DIR / old_image
+            if old_path.exists():
+                old_path.unlink()
+
+    return jsonify({
+        "message": "Image uploaded successfully.",
+        "imageUrl": f"/api/recipe-images/{filename}"
+    })
+
+@app.route("/api/recipe-images/<filename>")
+def get_recipe_image(filename):
+    """Return a stored recipe image."""
+
+    return send_from_directory(
+        RECIPE_IMAGE_DIR,
+        filename
+    )
+
 # --------------------------------------------------
 # RECIPE IMPORT
 # --------------------------------------------------

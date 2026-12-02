@@ -51,7 +51,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     ingredientContainer.appendChild(label);
                 });
             }
+const heroImage = document.getElementById("recipe-hero-image");
 
+if (heroImage && recipe.imageUrl) {
+
+    const img = document.createElement("img");
+
+    img.src = recipe.imageUrl;
+    img.alt = recipe.recipeName;
+
+    heroImage.innerHTML = "";
+    heroImage.appendChild(img);
+}
 // PANTRY AVAILABILITY CHECK
 const availabilitySummary = document.getElementById(
     "recipe-availability-summary"

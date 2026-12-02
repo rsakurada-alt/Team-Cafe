@@ -40,12 +40,29 @@
         
         <div class="form-grid">
           <!-- IMAGE UPLOAD BOX -->
-          <div class="form-group image-upload-box">
-            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
-            <p>Drag and drop recipe photo here</p>
-            <span>or click to browse</span>
-            <input type="file" accept="image/*" class="file-input" />
-          </div>
+          <div class="form-group image-upload-box" id="image-upload-box">
+
+            <img
+                id="recipe-image-preview"
+                class="recipe-image-preview"
+                alt="Recipe image preview"
+                hidden
+            >
+
+            <div id="image-upload-placeholder">
+                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                <p>Drag and drop recipe photo here</p>
+                <span>or click to browse</span>
+            </div>
+
+            <input
+                type="file"
+                id="recipe-image-input"
+                accept="image/png,image/jpeg,image/webp"
+                class="file-input"
+            />
+
+        </div>
 
           <!-- PRIMARY METADATA -->
           <div class="form-group-stack">

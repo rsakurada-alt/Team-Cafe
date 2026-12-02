@@ -102,6 +102,7 @@ def initialize_database():
                 PrepTime INTEGER,
                 CookTime INTEGER,
                 Servings INTEGER,
+                ImagePath TEXT DEFAULT NULL,
                 CreatedAt TEXT DEFAULT CURRENT_TIMESTAMP,
                 UpdatedAt TEXT DEFAULT CURRENT_TIMESTAMP
             );
@@ -235,7 +236,17 @@ def initialize_database():
             );
 
         """)
+        # Add the image column to existing databases if it is missing.
+        columns = [
+            row["name"]
+            for row in db.execute("PRAGMA table_info(Recipes)").fetchall()
+        ]
 
+        if "ImagePath" not in columns:
+            db.execute("""
+                ALTER TABLE Recipes
+                ADD COLUMN ImagePath TEXT DEFAULT NULL
+            """)
 
         # ======================================
         # DEFAULT MEASUREMENT UNITS

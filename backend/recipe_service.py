@@ -6,6 +6,7 @@ submitted recipe data, saving ingredients and instructions,
 and converting optional numeric form values.
 """
 
+
 def get_recipe_data(db, recipe_id):
     """Retrieve one complete recipe from the database."""
 
@@ -18,6 +19,7 @@ def get_recipe_data(db, recipe_id):
     if recipe is None:
         return None
 
+    # Organize the recipe's main information.
     result = {
         "id": recipe["RecipeID"],
         "RecipeID": recipe["RecipeID"],
@@ -28,6 +30,15 @@ def get_recipe_data(db, recipe_id):
         "servings": recipe["Servings"],
         "createdAt": recipe["CreatedAt"],
         "updatedAt": recipe["UpdatedAt"],
+
+        # Image information for displaying the recipe image.
+        "imagePath": recipe["ImagePath"],
+        "imageUrl": (
+            f"/api/recipe-images/{recipe['ImagePath']}"
+            if recipe["ImagePath"]
+            else None
+        ),
+
         "ingredients": [],
         "instructions": [],
         "tags": []
@@ -89,6 +100,7 @@ def get_recipe_data(db, recipe_id):
     result["tags"] = [row["TagName"] for row in tags]
 
     return result
+
 
 def validate_recipe(data):
     """Check recipe information before saving it."""
